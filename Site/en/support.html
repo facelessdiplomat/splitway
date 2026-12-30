@@ -41,20 +41,21 @@
 </header>
 <main id="main" class="container document">
 <h1>Splitway Support</h1>
-<p class="meta">Splitway 1.2 supports WireGuard, OpenVPN and Outline. On your Mac, you can use a primary VPN and several VPNs for individual apps at the same time.</p>
+<p class="meta">Splitway 1.2.1 for Mac has separate actions for WireGuard, OpenVPN and Outline in the + menu. You can run a primary VPN alongside VPNs for individual apps.</p>
 <h2>Contact</h2>
 <p>Open an issue on <a href="https://github.com/facelessdiplomat/splitway/issues">GitHub</a>. Include your macOS version, the Splitway version from Settings, the protocol and what you did before the problem. Issues are public. Never post profiles, keys, passwords or crash reports there. If we need a report from Log › Send Report…, we will tell you how to send it privately.</p>
 <p>Found a security problem? Report it privately with <a href="https://github.com/facelessdiplomat/splitway/security/advisories/new">Report a vulnerability</a> on GitHub instead of a public issue.</p>
 <h2>Questions</h2>
 <h3>Where do I get a configuration?</h3>
 <p>Ask your VPN provider or use your own server. Splitway does not provide VPN servers.</p>
-<h3 id="profiles">How do I import a VPN profile?</h3>
-<p>Choose <strong>Import from file</strong> for a profile or a .zip archive. For a configuration or access key you copied, choose <strong>Paste from clipboard</strong>. Keep exports private because they can contain keys and passwords.</p>
+<h3 id="profiles">How do I add a VPN profile?</h3>
+<p>Click <strong>+</strong> and choose the action for your profile. For a ZIP archive, choose <strong>Import File or ZIP Archive…</strong>. For a copied configuration, choose <strong>Paste from clipboard</strong>.</p>
 <ul>
-<li><strong>WireGuard.</strong> Import a .conf file. Existing profiles still work. The AllowedIPs setting determines which destinations use the tunnel.</li>
-<li><strong>OpenVPN.</strong> Import a self-contained .ovpn file. Splitway uses the first server listed and prompts for a username and password if needed.</li>
-<li><strong>Outline.</strong> Paste a static ss:// access key or import a .ss file containing the key.</li>
+<li><strong>WireGuard</strong> lets you choose a .conf file. You can also choose <strong>Create WireGuard Manually…</strong>. The AllowedIPs setting determines which destinations use the tunnel.</li>
+<li><strong>OpenVPN</strong> lets you choose a self-contained .ovpn file. Splitway uses the first server listed and prompts for a username and password if needed.</li>
+<li><strong>Outline</strong> reads the key from the clipboard. Copy the full static ss:// key before choosing this action. For a .ss file, use <strong>Import File or ZIP Archive…</strong>.</li>
 </ul>
+<p>Keep exported files private. They can contain keys and passwords.</p>
 <h3>Why won’t my OpenVPN file import?</h3>
 <p>Ask your provider for a TUN profile with AEAD ciphers, an embedded CA certificate and exactly one of tls-auth, tls-crypt or tls-crypt-v2. All certificates and keys must be in the .ovpn file. Splitway does not support external files, scripts or TAP.</p>
 <h3>Why isn’t my Outline key working?</h3>
@@ -71,17 +72,18 @@
 <h3>My Mac asks me to allow a network extension</h3>
 <p>Splitway routes the traffic of the chosen apps through its network extension. Turn on Splitway in System Settings › General › Login Items &amp; Extensions › Network Extensions. On first launch Splitway guides you through it. The extension starts only when Splitway is in the Applications folder.</p>
 <h3>macOS says the app cannot be opened</h3>
-<p>Every release is signed with Developer ID and notarized by Apple. If macOS still refuses, download Splitway again from the <a href="https://github.com/facelessdiplomat/splitway/releases">releases page</a>: copies from other places may be damaged or altered.</p>
+<p>Every release is signed with Developer ID and notarized by Apple. If macOS still refuses, download <a href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg">Splitway.dmg</a> again. Copies from other places may be damaged or altered.</p>
 <h3>Part of an Apple app's traffic bypasses the tunnel</h3>
 <p>System services make some network requests on behalf of Apple apps, so part of their traffic may go around the tunnel. Splitway marks such apps in the list.</p>
 <h3>An app or a command-line tool is missing from the list</h3>
 <p>Splitway lists the apps in the Applications folders. Add any other app or tool with Add Tool… or drag it onto the list.</p>
 <h3>WireGuard shows “The server is not responding”</h3>
 <p>Splitway hasn’t received a response from the WireGuard server yet. Check the server address and keys in your profile. Ask your provider whether the server is available.</p>
-<h3 id="upgrade">How do I upgrade from 1.1 to 1.2?</h3>
-<p>Version 1.2 uses new signing keys for the app and its updates. <strong>Install 1.2 manually over 1.1.</strong> Do not choose Uninstall Splitway… in Settings. That option deletes your profiles and keys.</p>
+<h3 id="upgrade">How do I update to 1.2.1?</h3>
+<p><strong>From 1.2</strong>, choose Splitway › Check for Updates… and follow the instructions in the app.</p>
+<p><strong>From 1.1</strong>, install 1.2.1 manually over your existing copy. The signing keys changed in 1.2. <strong>Do not choose Uninstall Splitway…</strong> in Settings. It deletes your profiles and keys.</p>
 <ol>
-<li>Download <a href="https://github.com/facelessdiplomat/splitway/releases/download/v1.2/Splitway.dmg">Splitway.dmg for version 1.2</a>.</li>
+<li>Download <a href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg">Splitway.dmg</a>.</li>
 <li>Disconnect your VPN and choose Quit Splitway from the menu bar. Open the disk image, drag Splitway to Applications and choose Replace.</li>
 <li>Launch Splitway from Applications. If macOS asks, allow the updated network extension in System Settings › General › Login Items &amp; Extensions › Network Extensions. Reconnect your VPN in Splitway.</li>
 </ol>

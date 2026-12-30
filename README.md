@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg"><strong>Download for Mac</strong></a> ·
-  <a href="https://github.com/facelessdiplomat/splitway/releases/tag/v1.2">What’s new in 1.2</a> ·
+  <a href="https://github.com/facelessdiplomat/splitway/releases/latest">What’s new in 1.2.1</a> ·
   <a href="https://facelessdiplomat.github.io/splitway/">Website</a> ·
   <a href="README.ru.md">Русский</a>
 </p>
@@ -43,11 +43,19 @@ App rules take priority. When you switch the primary VPN, Firefox and Telegram k
 
 **macOS 26 or later · Apple silicon or Intel.** Releases are signed with Developer ID and notarized by Apple.
 
-> **Upgrading from 1.1?** The signing keys changed. [Install 1.2 manually over your existing copy](https://facelessdiplomat.github.io/splitway/en/support.html#upgrade). The **Uninstall Splitway…** option in Settings deletes profiles and keys.
+**Using 1.2?** Choose **Splitway › Check for Updates…** to install 1.2.1.
+
+> **Upgrading from 1.1?** The signing keys changed. [Install 1.2.1 manually over your existing copy](https://facelessdiplomat.github.io/splitway/en/support.html#upgrade). **Do not choose Uninstall Splitway…** in Settings. It deletes your profiles and keys.
 
 1. Download and open [Splitway.dmg](https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg). Drag Splitway to Applications. The network extension starts only from there.
 2. Open Splitway and allow the extension in System Settings › General › Login Items & Extensions › Network Extensions.
-3. Choose **Import from file** or **Paste from clipboard**. When macOS asks for permission to add a VPN configuration, allow it.
+3. Click **+** and choose a profile type. Allow the VPN configuration when macOS asks.
+
+### Add a profile in 1.2.1
+
+- Select **WireGuard** for a `.conf` file or **OpenVPN** for an `.ovpn` file.
+- For Outline, copy your static `ss://` key to the clipboard, then choose **+ › Outline**.
+- For a `.ss` file or ZIP archive, choose **+ › Import File or ZIP Archive…**. You can also use **Paste from clipboard** for a copied configuration.
 
 ### Set up the three profiles
 

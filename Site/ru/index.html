@@ -53,7 +53,7 @@
 </svg>
 <div class="container">
 <div class="hero-text">
-<p class="eyebrow">Splitway 1.2 · macOS 26+ · Бесплатно</p>
+<p class="eyebrow">Splitway 1.2.1 · macOS 26+ · Бесплатно</p>
 <h1>Свой VPN для каждого приложения</h1>
 <p class="lead">Подключите основной VPN для Mac и отдельные VPN для браузера и мессенджера. WireGuard®, OpenVPN и Outline могут работать одновременно.</p>
 <div class="actions">
@@ -66,7 +66,7 @@
 Код на GitHub
 </a>
 </div>
-<p class="fine-print">Подписано Developer ID и нотаризовано Apple · Apple silicon и Intel · <a href="https://github.com/facelessdiplomat/splitway/releases/tag/v1.2">Что нового в 1.2</a></p>
+<p class="fine-print">Подписано Developer ID и нотаризовано Apple · Apple silicon и Intel · <a href="https://github.com/facelessdiplomat/splitway/releases/latest">Что нового в 1.2.1</a></p>
 </div>
 <figure class="routing-example">
 <figcaption>Пример маршрутизации</figcaption>
@@ -175,13 +175,13 @@
 <section class="section section-muted" id="install">
 <div class="container">
 <h2 class="section-title">Установка Splitway на Mac</h2>
-<p class="section-lead">Подготовьте конфигурацию WireGuard или OpenVPN либо статический ключ доступа Outline. Несколько профилей можно импортировать из одного ZIP-архива.</p>
-<p class="upgrade"><strong>Переходите с 1.1?</strong> Установите 1.2 вручную поверх старой версии. Пункт «Удалить Splitway…» стирает профили и ключи. <a href="support.html#upgrade">Как обновить Splitway</a></p>
+<p class="section-lead">В версии 1.2.1 в меню «+» появились отдельные пункты для WireGuard, OpenVPN и Outline. Несколько профилей по-прежнему можно импортировать из ZIP-архива.</p>
+<p class="upgrade"><strong>У вас 1.2?</strong> Выберите Splitway › «Проверить обновления…». <strong>У вас 1.1?</strong> <a href="support.html#upgrade">Установите 1.2.1 вручную</a> поверх прежней версии. Пункт «Удалить Splitway…» стирает профили и ключи.</p>
 <ol class="install">
 <li><h3>Скачайте</h3><p>Возьмите последний <a href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg">Splitway.dmg</a>.</p></li>
 <li><h3>Перенесите в «Программы»</h3><p>Откройте образ и перетащите Splitway в «Программы»: сетевое расширение запускается только оттуда.</p></li>
 <li><h3>Разрешите расширение</h3><p>При первом запуске включите Splitway в «Системные настройки › Основные › Объекты входа и расширения › Сетевые расширения». Приложение подскажет путь.</p></li>
-<li><h3>Подключите VPN</h3><p>Нажмите «+» и импортируйте профиль из файла или буфера обмена. Выберите роль VPN и подключитесь. При запросе macOS разрешите добавление конфигурации VPN.</p></li>
+<li><h3>Подключите VPN</h3><p>Нажмите «+» и выберите тип профиля. Для Outline заранее скопируйте ключ. Выберите роль VPN и подключитесь. При запросе macOS разрешите добавление конфигурации VPN.</p></li>
 </ol>
 <ul class="requirements">
 <li>macOS 26 Tahoe и новее</li>
@@ -201,8 +201,8 @@
 <p>Нет. Splitway подключается к VPN-серверу, который настроили вы или ваш провайдер. У Splitway нет своих серверов, учётных записей и подписок.</p>
 </details>
 <details>
-<summary>Какие профили VPN можно использовать?</summary>
-<p>Подойдут конфигурации WireGuard, самодостаточные профили OpenVPN для TUN со встроенным сертификатом CA и статические ключи Outline. <a href="support.html#profiles">Требования к профилям</a></p>
+<summary>Как добавить профиль VPN?</summary>
+<p>Нажмите «+» и выберите WireGuard для файла .conf или OpenVPN для самодостаточного файла .ovpn. Для Outline скопируйте статический ключ ss:// и выберите «+» › Outline. Для файла .ss выберите «+» › «Импорт из файла или ZIP-архива…». <a href="support.html#profiles">Требования к профилям</a></p>
 </details>
 <details>
 <summary>Можно ли назначить одному приложению два VPN?</summary>
@@ -229,8 +229,9 @@
 <p>Здесь доступна версия для Mac. Из исходного кода можно собрать WireGuard-клиент для своих iPhone и iPad.</p>
 </details>
 <details>
-<summary>Как перейти с версии 1.1 на 1.2?</summary>
-<p>Из-за смены ключей подписи обновитесь вручную. Скачайте <a href="https://github.com/facelessdiplomat/splitway/releases/tag/v1.2">версию 1.2</a>, отключите VPN и завершите работу Splitway. Замените приложение в папке «Программы». <strong>Не используйте «Удалить Splitway…»</strong> в настройках, иначе будут удалены профили и ключи. Откройте Splitway и при необходимости разрешите расширение.</p>
+<summary>Как обновиться до 1.2.1?</summary>
+<p>В версии 1.2 выберите Splitway › «Проверить обновления…».</p>
+<p>С версии 1.1 обновитесь вручную из-за смены ключей подписи. Скачайте <a href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg">Splitway.dmg</a>, отключите VPN и завершите работу Splitway. Замените приложение в папке «Программы». <strong>Не выбирайте «Удалить Splitway…»</strong> в настройках, иначе удалятся профили и ключи. Откройте Splitway и при необходимости разрешите расширение.</p>
 </details>
 <details>
 <summary>Как удалить?</summary>

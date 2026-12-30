@@ -53,7 +53,7 @@
 </svg>
 <div class="container">
 <div class="hero-text">
-<p class="eyebrow">Splitway 1.2 · macOS 26+ · Free</p>
+<p class="eyebrow">Splitway 1.2.1 · macOS 26+ · Free</p>
 <h1>A different VPN for each app</h1>
 <p class="lead">Set a primary VPN for your Mac and separate VPNs for your browser and messaging app. WireGuard®, OpenVPN and Outline can run at the same time.</p>
 <div class="actions">
@@ -66,7 +66,7 @@ Download for Mac
 Source on GitHub
 </a>
 </div>
-<p class="fine-print">Signed with Developer ID and notarized by Apple · Apple silicon and Intel · <a href="https://github.com/facelessdiplomat/splitway/releases/tag/v1.2">What’s new in 1.2</a></p>
+<p class="fine-print">Signed with Developer ID and notarized by Apple · Apple silicon and Intel · <a href="https://github.com/facelessdiplomat/splitway/releases/latest">What’s new in 1.2.1</a></p>
 </div>
 <figure class="routing-example">
 <figcaption>Example routes</figcaption>
@@ -175,13 +175,13 @@ Source on GitHub
 <section class="section section-muted" id="install">
 <div class="container">
 <h2 class="section-title">Install Splitway on your Mac</h2>
-<p class="section-lead">Have a WireGuard or OpenVPN configuration or a static Outline access key ready. You can import several profiles from a single ZIP file.</p>
-<p class="upgrade"><strong>Upgrading from 1.1?</strong> Install 1.2 manually over your existing copy. The Uninstall Splitway… option deletes your profiles and keys. <a href="en/support.html#upgrade">Upgrade instructions</a></p>
+<p class="section-lead">In 1.2.1, the + menu has separate actions for WireGuard, OpenVPN and Outline. You can still import several profiles from a ZIP archive.</p>
+<p class="upgrade"><strong>Using 1.2?</strong> Choose Splitway › Check for Updates… <strong>Using 1.1?</strong> <a href="en/support.html#upgrade">Install 1.2.1 manually</a> over your existing copy. Uninstall Splitway… deletes your profiles and keys.</p>
 <ol class="install">
 <li><h3>Download</h3><p>Get the latest <a href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg">Splitway.dmg</a>.</p></li>
 <li><h3>Move to Applications</h3><p>Open the image and drag Splitway to Applications. The network extension starts only from there.</p></li>
 <li><h3>Allow the extension</h3><p>On first launch, turn Splitway on in System Settings › General › Login Items &amp; Extensions › Network Extensions. The app guides you.</p></li>
-<li><h3>Connect a VPN</h3><p>Click + and import a profile from a file or the clipboard. Choose a VPN role and connect. Allow the VPN configuration if macOS asks.</p></li>
+<li><h3>Connect a VPN</h3><p>Click + and choose a profile type. For Outline, copy the key first. Choose a VPN role, connect and allow the VPN configuration if prompted.</p></li>
 </ol>
 <ul class="requirements">
 <li>macOS 26 Tahoe or later</li>
@@ -201,8 +201,8 @@ Source on GitHub
 <p>No. Splitway connects to the VPN server you or your provider run. There are no Splitway servers, accounts or subscriptions.</p>
 </details>
 <details>
-<summary>Which VPN profiles can I use?</summary>
-<p>Use a WireGuard configuration, a self-contained OpenVPN TUN profile with an inline CA certificate, or a static Outline key. See the <a href="en/support.html#profiles">profile requirements</a>.</p>
+<summary>How do I add a VPN profile?</summary>
+<p>Click + and choose WireGuard for a .conf file or OpenVPN for a self-contained .ovpn file. For Outline, copy a static ss:// key and choose <strong>+ › Outline</strong>. For a .ss file, choose <strong>+ › Import File or ZIP Archive…</strong>. See the <a href="en/support.html#profiles">profile requirements</a>.</p>
 </details>
 <details>
 <summary>Can one app use two VPN profiles at once?</summary>
@@ -229,8 +229,9 @@ Source on GitHub
 <p>This download is for Mac. The source code includes a personal WireGuard build for iPhone and iPad.</p>
 </details>
 <details>
-<summary>How do I upgrade from 1.1 to 1.2?</summary>
-<p>The signing keys changed, so this update requires a manual install. Download <a href="https://github.com/facelessdiplomat/splitway/releases/tag/v1.2">version 1.2</a>, disconnect your VPNs, quit Splitway and replace the app in Applications. <strong>Avoid Uninstall Splitway…</strong> in Settings because it deletes your profiles and keys. Reopen Splitway and approve the extension if prompted.</p>
+<summary>How do I update to 1.2.1?</summary>
+<p>In 1.2, choose Splitway › Check for Updates…</p>
+<p>From 1.1, install manually because the signing keys changed. Download <a href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg">Splitway.dmg</a>, disconnect your VPN, quit Splitway and replace the app in Applications. <strong>Do not choose Uninstall Splitway…</strong> in Settings. It deletes your profiles and keys. Reopen Splitway and approve the extension if prompted.</p>
 </details>
 <details>
 <summary>How do I uninstall?</summary>

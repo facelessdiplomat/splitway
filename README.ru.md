@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg"><strong>Скачать для Mac</strong></a> ·
-  <a href="https://github.com/facelessdiplomat/splitway/releases/tag/v1.2">Что нового в 1.2</a> ·
+  <a href="https://github.com/facelessdiplomat/splitway/releases/latest">Что нового в 1.2.1</a> ·
   <a href="https://facelessdiplomat.github.io/splitway/ru/">Сайт</a> ·
   <a href="README.md">English</a>
 </p>
@@ -43,11 +43,19 @@ Splitway — бесплатный VPN-клиент с открытым кодо�
 
 **macOS 26 или новее · Apple silicon или Intel.** Выпуски подписаны Developer ID и нотаризованы Apple.
 
-> **Переходите с версии 1.1?** Ключи подписи изменились. [Установите 1.2 вручную поверх прежней версии](https://facelessdiplomat.github.io/splitway/ru/support.html#upgrade). Пункт «Удалить Splitway…» в настройках стирает профили и ключи.
+**Уже пользуетесь 1.2?** Чтобы установить 1.2.1, выберите Splitway › «Проверить обновления…».
+
+> **Переходите с версии 1.1?** Ключи подписи изменились. [Установите 1.2.1 вручную поверх прежней версии](https://facelessdiplomat.github.io/splitway/ru/support.html#upgrade). **Не выбирайте «Удалить Splitway…»** в настройках. Этот пункт стирает профили и ключи.
 
 1. Скачайте и откройте [Splitway.dmg](https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg). Перетащите Splitway в «Программы». Сетевое расширение запускается только оттуда.
 2. Откройте Splitway и разрешите расширение в «Системные настройки › Основные › Объекты входа и расширения › Сетевые расширения».
-3. Выберите «Импорт из файла» или «Вставить из буфера обмена». Когда macOS запросит разрешение на добавление конфигурации VPN, подтвердите его.
+3. Нажмите «+» и выберите тип профиля. Когда macOS запросит разрешение на добавление конфигурации VPN, подтвердите его.
+
+### Как добавить профиль в 1.2.1
+
+- Для файла `.conf` выберите **WireGuard**, для `.ovpn` — **OpenVPN**.
+- Для Outline скопируйте статический ключ `ss://` в буфер обмена, затем выберите «+» › Outline.
+- Для файла `.ss` или ZIP-архива выберите «+» › «Импорт из файла или ZIP-архива…». Для скопированной конфигурации подойдёт «Вставить из буфера обмена».
 
 ### Как настроить три профиля
 
