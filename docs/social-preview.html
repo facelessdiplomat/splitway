@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Splitway · Social preview</title>
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif; }
+main {
+  position: relative;
+  isolation: isolate;
+  width: 1280px;
+  height: 640px;
+  overflow: hidden;
+  color: #f6faff;
+  background:
+    radial-gradient(ellipse 390px 415px at 58% 51%, #043b97 0%, #052761 42%, transparent 100%),
+    radial-gradient(ellipse 490px 305px at 88% 97%, #29236b80, transparent),
+    linear-gradient(113deg, #081427 0%, #061530 53%, #09152a 100%);
+}
+main::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(#98c9ff47 1.2px, transparent 1.6px) center / 29px 29px;
+  mask-image: linear-gradient(90deg, transparent 30%, black 60%, #0004 100%);
+}
+header {
+  position: absolute;
+  left: 78px;
+  top: 100px;
+  display: flex;
+  align-items: baseline;
+  gap: 22px;
+}
+strong {
+  font-size: 56px;
+  letter-spacing: -1px;
+  font-weight: 700;
+}
+.platform {
+  color: #afc5e9;
+  font-size: 32px;
+  font-weight: 520;
+  letter-spacing: 0;
+  padding-left: 21px;
+  line-height: 1.05;
+  border-left: 2px solid #ffffff38;
+}
+h1 {
+  position: absolute;
+  margin: 0;
+  top: 224px;
+  left: 73px;
+  font-size: 91px;
+  font-weight: 700;
+  line-height: 1.055;
+  letter-spacing: -1px;
+}
+h1:lang(ru) { top: 235px; font-size: 82px; line-height: 1.09; }
+em {
+  font-style: normal;
+  background: linear-gradient(96deg,#53a8ff,#6eeeff);
+  background-clip: text;
+  color: transparent;
+}
+#ru:not(:target), #ru:target + h1 { display: none; }
+.routes { position: absolute; inset: 0; z-index: -1; }
+.logo {
+  position: absolute;
+  top: 234px;
+  left: 635px;
+  width: 172px;
+  box-shadow: 0 28px 50px #010d2777, 0 0 65px #007aff70, 0 0 0 1px #75c8ff3b;
+  border-radius: 23.5%;
+}
+.endpoint {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  position: absolute;
+  left: 940px;
+  top: calc(var(--y) - 39px);
+  font-size: 38px;
+  font-weight: 610;
+  letter-spacing: -0.4px;
+}
+.endpoint svg {
+  display: block;
+  width: 78px;
+  height: 78px;
+  padding: 16px;
+  border-radius: 24px;
+  background: linear-gradient(160deg, var(--hi),var(--lo));
+  border: 1px solid #ffffff60;
+  box-shadow: inset 0 2px 3px #ffffff49, inset 0 -3px 7px #0002, 0 8px 18px #010c2880;
+}
+</style>
+</head>
+<body>
+<main>
+<header><strong>Splitway</strong><span class="platform">macOS</span></header>
+<h1 lang="ru" id="ru"><em>Свой VPN</em><br>для каждого<br>приложения</h1>
+<h1>A different<br><em>VPN</em> for<br>each app</h1>
+<svg class="routes" width="1280" height="640" viewBox="0 0 1280 640" fill="none" aria-hidden="true">
+<defs>
+  <radialGradient id="pulse">
+    <stop stop-color="#54bbff" stop-opacity=".4"/>
+    <stop offset="1" stop-color="#50a4ff" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="arc">
+    <stop stop-color="#72baff" stop-opacity="0"/>
+    <stop offset=".52" stop-color="#70c6ff" stop-opacity=".48"/>
+    <stop offset="1" stop-color="#62b6ff" stop-opacity="0"/>
+  </linearGradient>
+  <filter id="blur" x="-70%" width="240%" y="-60%" height="220%">
+    <feGaussianBlur stdDeviation="7"/>
+  </filter>
+  <g id="branches" stroke-linecap="round" stroke-width="6">
+    <path d="M755 287 C884 287 821 133 946 133" stroke="#54f9d4"/>
+    <path d="M755 320 H946" stroke="#51b6ff"/>
+    <path d="M755 353 C884 353 821 507 946 507" stroke="#bc94ff"/>
+  </g>
+</defs>
+<circle cx="721" cy="320" r="261" fill="url(#pulse)"/>
+<g stroke="url(#arc)">
+  <circle cx="721" cy="320" r="126" stroke-width="2"/>
+  <circle cx="721" cy="320" r="153" stroke-dasharray="2 8" stroke-width="2"/>
+  <circle cx="721" cy="320" r="188"/>
+  <circle cx="721" cy="320" r="270" opacity=".5"/>
+  <circle cx="721" cy="320" r="362" opacity=".3"/>
+</g>
+<use href="#branches" filter="url(#blur)"/>
+<use href="#branches"/>
+<g fill="white" stroke-width="5">
+  <circle cx="852" cy="210" r="10" stroke="#3ce3bf"/>
+  <circle cx="884" cy="320" r="10" stroke="#3eafff"/>
+  <circle cx="852" cy="430" r="10" stroke="#af80ff"/>
+</g>
+</svg>
+<img class="logo" src="../Site/images/icon-256.png" alt="">
+<div class="endpoint" style="--y:133px;--hi:#21c8a7;--lo:#047d81">
+<svg viewBox="0 0 48 48" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.4">
+<circle cx="24" cy="24" r="20"/><ellipse cx="24" cy="24" rx="9" ry="20"/><path d="M4 24H44"/>
+</svg>OpenVPN
+</div>
+<div class="endpoint" style="--y:320px;--hi:#42b6ff;--lo:#1262e5">
+<svg viewBox="0 0 48 48" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.6">
+<rect x="6" y="8" width="36" height="26" rx="3"/><path d="M2 39H46"/>
+</svg>WireGuard
+</div>
+<div class="endpoint" style="--y:507px;--hi:#ad86ff;--lo:#6348d8">
+<svg viewBox="0 0 48 48" fill="white">
+<path d="M4 21 41 6c2.4-1 4 .5 3.6 3L38 40c-.5 2.3-2.3 3.2-4.4 1.8L22 33.2c-1.8-1.3-1.7-2.6-.2-4.2l13.4-13c1-.9.3-1.9-.8-1.2L16.5 26.4c-1.3.8-2.6 1.1-4.6.5L4 24.4c-2.4-.8-2.4-2.3 0-3.4Z"/>
+</svg>Outline
+</div>
+</main>
+</body>
+</html>
