@@ -21,6 +21,8 @@
 
 ## Принцип работы
 
+На Mac `ProfileEngine` готовит соединения OpenVPN и Outline для пакетного или пользовательского интерфейса. UAPI используется только для WireGuard. Подробности в [профилях VPN](TunnelProfiles.md).
+
 ```mermaid
 flowchart LR
   Configuration[TunnelConfiguration] --> Encoder[UAPIConfigurationEncoder]

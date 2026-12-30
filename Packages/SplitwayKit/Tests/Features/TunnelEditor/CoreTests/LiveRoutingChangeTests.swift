@@ -14,7 +14,7 @@ struct LiveRoutingChangeTests {
         let tunnel = try Self.tunnel(routedBy: Self.applications)
         let selection = RoutingPolicy(mode: .selectedApplications(ApplicationSelection([try Self.browser()])))
 
-        #expect(LiveRoutingChange.isPossible(from: tunnel, to: tunnel.configuration, routedBy: selection))
+        #expect(LiveRoutingChange.isPossible(from: tunnel, to: tunnel.profile, routedBy: selection))
     }
 
     @Test
@@ -22,7 +22,7 @@ struct LiveRoutingChangeTests {
         let tunnel = try Self.tunnel(routedBy: RoutingPolicy(mode: .selectedServices(ServiceSelection([]))))
         let selection = RoutingPolicy(mode: .selectedServices(ServiceSelection([try ServiceIdentifier("telegram")])))
 
-        #expect(LiveRoutingChange.isPossible(from: tunnel, to: tunnel.configuration, routedBy: selection))
+        #expect(LiveRoutingChange.isPossible(from: tunnel, to: tunnel.profile, routedBy: selection))
     }
 
     @Test
@@ -30,7 +30,7 @@ struct LiveRoutingChangeTests {
         let allTraffic = try Self.tunnel(routedBy: .default)
         let services = RoutingPolicy(mode: .selectedServices(ServiceSelection([try ServiceIdentifier("telegram")])))
 
-        #expect(!LiveRoutingChange.isPossible(from: allTraffic, to: allTraffic.configuration, routedBy: services))
+        #expect(!LiveRoutingChange.isPossible(from: allTraffic, to: allTraffic.profile, routedBy: services))
     }
 
     @Test
@@ -38,9 +38,22 @@ struct LiveRoutingChangeTests {
         let tunnel = try Self.tunnel(routedBy: Self.applications)
         let changed = try #require(WgQuickConfigurationParser.parse(WgQuickFixtures.multiplePeers).configuration)
 
-        #expect(!LiveRoutingChange.isPossible(from: tunnel, to: changed, routedBy: Self.applications))
+        #expect(!LiveRoutingChange.isPossible(from: tunnel, to: .wireGuard(changed), routedBy: Self.applications))
         #expect(!LiveRoutingChange.isPossible(from: tunnel, to: nil, routedBy: Self.applications))
     }
+
+    #if os(macOS)
+        @Test(arguments: [ProtocolFixtures.outline, ProtocolFixtures.openVPN])
+        func appliesASelectionOnlyToAnUnchangedProfile(_ text: String) throws {
+            let profile = try #require(TunnelProfile.parse(text).profile)
+            let tunnel = Tunnel(name: try TunnelName("Work"), profile: profile, routingPolicy: Self.applications)
+            let wireGuard = try Self.tunnel(routedBy: Self.applications)
+
+            #expect(LiveRoutingChange.isPossible(from: tunnel, to: profile, routedBy: Self.applications))
+            #expect(!LiveRoutingChange.isPossible(from: tunnel, to: wireGuard.profile, routedBy: Self.applications))
+            #expect(!LiveRoutingChange.isPossible(from: tunnel, to: profile, routedBy: .default))
+        }
+    #endif
 
     @Test
     func needsARestartWhenTheModeChanges() throws {
@@ -48,8 +61,8 @@ struct LiveRoutingChangeTests {
         let applications = try Self.tunnel(routedBy: Self.applications)
 
         #expect(
-            !LiveRoutingChange.isPossible(from: allTraffic, to: allTraffic.configuration, routedBy: Self.applications))
-        #expect(!LiveRoutingChange.isPossible(from: applications, to: applications.configuration, routedBy: .default))
+            !LiveRoutingChange.isPossible(from: allTraffic, to: allTraffic.profile, routedBy: Self.applications))
+        #expect(!LiveRoutingChange.isPossible(from: applications, to: applications.profile, routedBy: .default))
     }
 
     private static func tunnel(routedBy policy: RoutingPolicy) throws -> Tunnel {

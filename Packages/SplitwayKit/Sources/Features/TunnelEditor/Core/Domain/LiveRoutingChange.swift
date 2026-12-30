@@ -7,10 +7,10 @@ public enum LiveRoutingChange {
 
     public static func isPossible(
         from tunnel: Tunnel,
-        to configuration: TunnelConfiguration?,
+        to profile: TunnelProfile?,
         routedBy policy: RoutingPolicy
     ) -> Bool {
-        configuration == tunnel.configuration
+        profile == tunnel.profile
             && tunnel.routingPolicy.mode.kind == policy.mode.kind
             && modesChangingLive.contains(policy.mode.kind)
     }

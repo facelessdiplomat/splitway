@@ -13,6 +13,9 @@ struct TunnelTextSection: View {
                 .font(.body.monospaced())
                 .frame(minHeight: Self.editorMinimumHeight)
                 .plainTextInput()
+                .writingToolsBehavior(.disabled)
+                .privacySensitive()
+                .accessibilityLabel(Text("Tunnel configuration", bundle: .module))
         }
         if !model.textIssues.isEmpty {
             Section {

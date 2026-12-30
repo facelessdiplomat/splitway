@@ -31,6 +31,10 @@ public actor ProviderSlotController<Kind: ProviderSlotKind>: SystemTunnelControl
         }
     }
 
+    public func refreshStatus() async {
+        publish(await currentStatus())
+    }
+
     public func installedTunnel() async -> TunnelIdentifier? {
         guard let tunnelProtocol = await loadedManager()?.protocolConfiguration as? NETunnelProviderProtocol else {
             return nil
@@ -66,7 +70,9 @@ public actor ProviderSlotController<Kind: ProviderSlotKind>: SystemTunnelControl
         tunnelProtocol.serverAddress = TunnelSlotDescription.serverAddress(for: tunnel)
         do {
             tunnelProtocol.providerConfiguration = try TunnelProviderConfigurationCodec.dictionary(
-                for: TunnelProviderConfiguration(tunnelID: tunnel.id, routingPolicy: tunnel.routingPolicy)
+                for: TunnelProviderConfiguration(
+                    tunnelID: tunnel.id, routingPolicy: tunnel.routingPolicy,
+                    activationID: tunnel.routingPolicy.mode.kind == .selectedApplications ? UUID() : nil)
             )
         } catch {
             throw .systemConfigurationUnavailable

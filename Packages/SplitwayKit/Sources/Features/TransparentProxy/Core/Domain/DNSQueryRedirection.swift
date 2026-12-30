@@ -11,6 +11,10 @@ public struct DNSQueryRedirection: Sendable, Hashable {
         resolver = DNSUpstreamSelection(for: configuration)?.servers.first
     }
 
+    init(resolver: IPAddress?) {
+        self.resolver = resolver
+    }
+
     public var redirectsQueries: Bool {
         resolver != nil
     }

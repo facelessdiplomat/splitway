@@ -13,25 +13,32 @@ struct ImportCandidateEvaluator {
     }
 
     mutating func evaluate(_ extracted: ExtractedConfiguration) -> ImportPreviewCandidate {
-        let parsingResult = WgQuickConfigurationParser.parse(extracted.text)
-        let proposedName =
-            extracted.fileName.flatMap(TunnelName.derived(fromFileName:)) ?? fallbackNames.name(for: extracted.source)
+        let result = TunnelProfile.parse(extracted.text)
+        let proposedName = proposedName(for: extracted, profile: result.profile)
         let uniqueName = UniqueTunnelNameResolver.uniqueName(for: proposedName, takenNames: takenNames)
-        if parsingResult.configuration != nil {
+        let pendingLogin = result.loginEndpoint != nil
+        if result.profile != nil || pendingLogin {
             takenNames.append(uniqueName)
         }
         return ImportPreviewCandidate(
             source: extracted.source,
             proposedName: proposedName,
             uniqueName: uniqueName,
-            configuration: parsingResult.configuration,
-            issues: parsingResult.issues,
-            alreadyImportedAs: existingTunnel(configuredAs: parsingResult.configuration)?.name
+            profile: result.profile,
+            endpoint: result.profile?.endpoint ?? result.loginEndpoint,
+            pendingLogin: pendingLogin ? PendingOpenVPNLogin(text: extracted.text) : nil,
+            issues: result.issues.filter { $0.kind != .missingOpenVPNLogin },
+            alreadyImportedAs: existingTunnels.first { $0.profile == result.profile }?.name
         )
     }
 
-    private func existingTunnel(configuredAs configuration: TunnelConfiguration?) -> Tunnel? {
-        guard let configuration else { return nil }
-        return existingTunnels.first { tunnel in tunnel.configuration == configuration }
+    private func proposedName(for extracted: ExtractedConfiguration, profile: TunnelProfile?) -> TunnelName {
+        if let name = extracted.fileName.flatMap(TunnelName.derived(fromFileName:)) {
+            return name
+        }
+        if case .outline(let key) = profile, let label = key.label, let name = try? TunnelName(label) {
+            return name
+        }
+        return fallbackNames.name(for: extracted.source)
     }
 }

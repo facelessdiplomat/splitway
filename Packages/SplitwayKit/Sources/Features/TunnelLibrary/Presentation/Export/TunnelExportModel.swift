@@ -42,7 +42,7 @@ public final class TunnelExportModel {
                 document = ExportedDocument(
                     fileName: file.fileName,
                     contents: Data(file.contents.utf8),
-                    kind: .configuration
+                    kind: ExportedDocumentKind(configurationFileName: file.fileName)
                 )
             case .allTunnels:
                 let archive = try await exportTunnels.exportAll()

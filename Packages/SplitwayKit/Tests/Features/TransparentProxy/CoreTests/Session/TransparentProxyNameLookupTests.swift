@@ -1,6 +1,7 @@
 import DNSProxyTestSupport
 import Foundation
 import SharedKernel
+import Synchronization
 import Testing
 import TransparentProxy
 import TransparentProxyTestSupport
@@ -52,6 +53,31 @@ struct TransparentProxyNameLookupTests {
         await network.state.wait { snapshot in snapshot.connections.count == 2 }
         #expect(network.state.current.lookedUpNames.count == 1)
         #expect(network.state.current.connections.last?.destination == (try Self.destination(Self.lookedUpAddress)))
+    }
+
+    @Test
+    func resolvesTheSameHostnameIndependentlyForEachProfile() async throws {
+        typealias Environment = TransparentProxyTestEnvironment
+        let first = InMemoryUserspaceNetwork(resolvedAddresses: [Self.lookedUpAddress])
+        let second = InMemoryUserspaceNetwork(resolvedAddresses: [Self.answeredAddress])
+        let sessions = Mutex([Environment(network: first).session, Environment(network: second).session])
+        let group = TransparentProxyGroup { sessions.withLock { $0.removeFirst() } }
+        let configuration = try Environment.tunnelWithItsOwnResolver()
+        try await group.add(Environment.tunnel(routing: Environment.selectedBrowser(), configuration: configuration))
+        try await group.add(Environment.tunnel(routing: Environment.selectedMail(), configuration: configuration))
+        let request = try Self.stream(to: Self.answeredAddress)
+        #expect(group.handleStream(ScriptedStreamFlow(), request: request))
+        await first.state.wait { !$0.connections.isEmpty }
+        let mailRequest = ProxiedFlowRequest(
+            auditToken: try Environment.request(from: Environment.mailProcess).auditToken,
+            remoteEndpoint: request.remoteEndpoint,
+            remoteHostname: request.remoteHostname)
+        #expect(group.handleStream(ScriptedStreamFlow(), request: mailRequest))
+        await second.state.wait { !$0.connections.isEmpty }
+        #expect(first.state.current.connections.first?.destination.address == Self.lookedUpAddress)
+        #expect(second.state.current.connections.first?.destination.address == Self.answeredAddress)
+        #expect(second.state.current.lookedUpNames == [try DomainName(Self.hostname)])
+        await group.stop()
     }
 
     private static func startedEnvironment(with network: InMemoryUserspaceNetwork) async throws

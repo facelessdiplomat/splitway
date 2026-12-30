@@ -2,11 +2,15 @@ import TunnelConfiguration
 
 public struct ImportCandidate: Sendable, Equatable {
     public let proposedName: TunnelName
-    public let configuration: TunnelConfiguration
+    public let profile: TunnelProfile
 
     public init(proposedName: TunnelName, configuration: TunnelConfiguration) {
+        self.init(proposedName: proposedName, profile: .wireGuard(configuration))
+    }
+
+    public init(proposedName: TunnelName, profile: TunnelProfile) {
         self.proposedName = proposedName
-        self.configuration = configuration
+        self.profile = profile
     }
 }
 
@@ -34,7 +38,7 @@ public struct ImportTunnelsUseCase: Sendable {
         for candidate in candidates {
             let tunnel = Tunnel(
                 name: UniqueTunnelNameResolver.uniqueName(for: candidate.proposedName, takenNames: records.map(\.name)),
-                configuration: candidate.configuration
+                profile: candidate.profile
             )
             do {
                 try await persistence.add(tunnel, after: records)

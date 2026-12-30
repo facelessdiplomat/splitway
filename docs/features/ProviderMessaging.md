@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| Статус | завершена для M2 |
+| Статус | реализованы сообщения пакетного туннеля и группы профилей прокси |
 | Платформы | macOS; iOS — личная сборка (D-53) |
-| Задачи | M2-07, M2-10 (конфигурация слота, причины остановки), M3-03 (ограничение ожидания ответа), M5-07 (обработчик в контексте провайдера) |
+| Задачи | M2-07, M2-10 (конфигурация слота, причины остановки), M3-03 (ограничение ожидания ответа), M5-07 (обработчик в контексте провайдера), [M10-03](ConcurrentProfiles.md) (D-57) |
 | Таргеты | `ProviderMessaging`, `ProviderMessagingInfrastructure` |
 
 ## Назначение
@@ -28,10 +28,12 @@
 ## Принцип работы
 
 - **Конверт.** Сообщения и конфигурация слота упаковываются в `{ "protocolVersion": N, "payload": … }` общим `VersionedEnvelopeCoder`. Он сначала читает версию: чужая версия даёт явную ошибку, а не неверно прочитанные данные.
-- **Сообщения.** `ProviderRequest`: `runtimeStatistics`, `applyRoutingPolicy(policy:)`, `healthCheck`. `ProviderResponse`: `runtimeStatistics(statistics:)`, `routingPolicyApplied`, `health(isTunnelRunning:)`, `failure(reason:)`.
+- **Общие сообщения.** `healthCheck` проверяет работу провайдера. Для пакетного туннеля и прокси с одним профилем доступны `runtimeStatistics` и `applyRoutingPolicy(policy:)`. Успешные ответы — `health(isTunnelRunning:)`, `runtimeStatistics(statistics:)` и `routingPolicyApplied`.
+- **Группа профилей на Mac.** Прозрачный прокси принимает `activeProfiles`, `addProfile`, `removeProfile` и `updateProfile`. При успехе возвращает `profiles` с текущим составом группы и политиками. Для удаления и `profileStatistics` достаточно id профиля. Пакетный провайдер отклоняет команды группы.
+- **Ошибки.** В ответе `failure(reason:)` причина `applicationConflict` означает пересечение выбранных приложений. При отказе загрузить профиль или принять его параметры возможен ответ `configurationRejected`.
 - **Сторона расширения.** `ProviderMessageDispatcher` превращает любые байты в ответ. Чужую версию он отвечает `failure(.unsupportedProtocolVersion)`, мусор — `failure(.malformedRequest)`, и обработчик при этом не вызывается. Диспетчер обобщён по обработчику, а `ProviderMessageHandler.handle` — `nonisolated(nonsending)`: оба выполняются в контексте `handleAppMessage` провайдера. Поэтому обработчик может держать зависимости, которые не `Sendable`, например сам провайдер для `setTunnelNetworkSettings` ([PacketTunnel](PacketTunnel.md)). Диспетчер `Sendable`, если `Sendable` его обработчик: прозрачный прокси хранит его в своей композиции.
-- **Сторона приложения.** `TunnelProviderSessionMessenger` (actor над `NETunnelProviderSession`) кодирует запрос и декодирует ответ. Чужая версия ответа становится `incompatibleExtension(protocolVersion:)`. Ответ ждётся не дольше 3 с, после этого запрос завершается `noResponse`. `PendingProviderReply` пропускает только первый исход: ответ расширения или истечение срока.
-- **Слот.** `TunnelProviderConfigurationCodec` хранит в `providerConfiguration` только `TunnelProviderConfiguration` (id туннеля и снимок политики) под ключом `SplitwayTunnel`. Секретов там нет.
+- **Сторона приложения.** `TunnelProviderSessionMessenger` (actor над `NETunnelProviderSession`) кодирует запрос и декодирует ответ. Чужая версия ответа становится `incompatibleExtension(protocolVersion:)`. Срок ожидания ответа на `addProfile` составляет 30 с, на остальные запросы — 3 с. По истечении срока запрос завершается `noResponse`. `PendingProviderReply` пропускает только первый исход: ответ расширения или истечение срока.
+- **Слот.** `TunnelProviderConfigurationCodec` хранит в `providerConfiguration` под ключом `SplitwayTunnel` id туннеля, снимок политики и необязательный `activationID`. В слоте прокси этот UUID связывает новую активацию с сохранённым в расширении составом группы. В списке участников `activationID` отсутствует. Тексты профилей и ключи передаются отдельно через [SecretDelivery](SecretDelivery.md).
 - **Причина остановки.** `TunnelStopReason` — код `NSError` в домене `Splitway.TunnelStop`. Расширение передаёт его в `cancelTunnelWithError`, а приложение читает через `fetchLastDisconnectError`.
 
 ## Публичный API
@@ -42,7 +44,7 @@
 
 - Версия есть в обоих направлениях: старое расширение должно уметь сказать «я старое».
 - `RuntimeStatistics` кодируется с ключами пиров в base64.
-- Тесты слоя Infrastructure проверяют только `PendingProviderReply`: остальное в адаптере — вызовы NetworkExtension.
+- Запрос состава возвращает только подтверждённые изменения. При потере ответа на изменение приложение может повторно запросить `activeProfiles`.
 
 ## Спорные решения
 
@@ -53,7 +55,7 @@
 | Причина остановки передаётся числом в `NSError` | Файл в App Group; сообщение перед остановкой | `cancelTunnelWithError` и `fetchLastDisconnectError` — штатный канал системы, работает и после завершения процесса расширения | Нет |
 | `TunnelProviderSessionMessenger` — actor | Структура с `@unchecked Sendable` | `NETunnelProviderSession` не `Sendable`; actor получает её через `sending` | Если Apple пометит сессию как `Sendable` |
 | Обработчик сообщений не обязан быть `Sendable` и выполняется в контексте вызывающего | Обработчик `Sendable`, а провайдер — за `@unchecked Sendable` | Пакетному туннелю нужен `setTunnelNetworkSettings` провайдера, а `NEPacketTunnelProvider` не `Sendable`. В контексте `handleAppMessage` провайдер никуда не передаётся | Если Apple пометит провайдер как `Sendable` |
-| Срок ожидания ответа — 3 с | Без срока; срок у каждого сценария | Экран статистики опрашивает расширение раз в секунду, и зависший запрос не должен останавливать опрос навсегда. Один срок для всех сообщений проще, а сообщения короткие | Если появятся долгие запросы |
+| Для `addProfile` ответ ждём до 30 с | Общий срок в 3 с | Добавление включает подключение к VPN-серверу. Остальные сообщения, в том числе опрос статистики, остаются короткими | При изменении сроков подключения движков |
 
 ## Отступления от правил разработки
 
@@ -61,21 +63,13 @@
 
 ## Ограничения и известные проблемы
 
-- Запрос, на который расширение не ответило, отменить раньше 3 с нельзя: `sendProviderMessage` не поддерживает отмену.
+- `sendProviderMessage` не поддерживает отмену. После истечения срока ожидания расширение ещё может завершить операцию.
 - Поддерживается только точное совпадение версий.
 
 ## Тесты
 
-14 тестов в `ProviderMessagingTests`:
-
-- round-trip всех запросов и ответов;
-- чужая версия в запросе и ответе;
-- шесть видов повреждённых данных и неверный ключ пира;
-- диспетчер;
-- конфигурация слота (round-trip, нет данных, чужая версия, мусор);
-- `TunnelStopReason` через `NSError`.
-
-- 2 теста в `ProviderMessagingInfrastructureTests`: `PendingProviderReply` пропускает только первый исход, будь то ответ или ошибка.
+- `ProviderMessagingTests` проверяют кодирование и декодирование запросов и ответов, команд группы, конфигураций с `activationID` и без него, ошибки версий, повреждённые данные, диспетчер и `TunnelStopReason` через `NSError`.
+- `ProviderMessagingInfrastructureTests` проверяют выбор срока ожидания и приём только первого результата в `PendingProviderReply`.
 
 ## История изменений
 
@@ -85,3 +79,4 @@
 | 2026-10-29 | Конфигурация слота, причины остановки, общий конверт | M2-10 |
 | 2026-10-29 | Срок ожидания ответа расширения | M3-03 |
 | 2026-11-01 | Диспетчер обобщён по обработчику, обработчик выполняется в контексте провайдера | M5-07 |
+| 2026-12-30 | Команды группы прокси, статистика профиля и идентификатор активации | M10-03 |

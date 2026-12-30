@@ -1,4 +1,5 @@
 import Observation
+import TunnelConfigurationPresentation
 import TunnelImport
 import TunnelLibrary
 
@@ -29,13 +30,17 @@ public final class ImportPreviewModel: Identifiable {
     }
 
     public var canImport: Bool {
-        selection.hasSelection && summary == nil && !isImporting
+        selection.isReady && summary == nil && !isImporting
             && !rows.contains { row in row.isSelected && row.hasInvalidName }
     }
 
     public func setSelected(_ isSelected: Bool, for row: ImportPreviewRow) {
         selection.setSelected(isSelected, at: row.id)
         rebuildRows()
+    }
+
+    public func setCredentials(username: String, password: String, for row: ImportPreviewRow) {
+        selection.setCredentials(username: username, password: password, at: row.id)
     }
 
     public func rename(_ row: ImportPreviewRow, to text: String) {
@@ -73,6 +78,9 @@ public final class ImportPreviewModel: Identifiable {
             return ImportPreviewRow(
                 id: index,
                 source: candidate.source,
+                protocolName: candidate.requiresCredentials ? "OpenVPN" : candidate.profile?.protocolName,
+                endpoint: candidate.endpoint?.description,
+                requiresCredentials: candidate.requiresCredentials,
                 name: typedName ?? selection.chosenName(of: index).description,
                 importName: importNames[index]?.description,
                 isSelected: selection.isSelected(index),

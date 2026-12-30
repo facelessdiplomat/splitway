@@ -1,6 +1,16 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A selected app already uses another VPN. Remove the app here or disconnect that VPN." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одно из выбранных приложений уже использует другой VPN. Уберите его из этого профиля или отключите другой VPN."
+          }
+        }
+      }
+    },
     "Add peer" : {
       "localizations" : {
         "ru" : {
@@ -41,12 +51,42 @@
         }
       }
     },
+    "App already assigned" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение уже назначено"
+          }
+        }
+      }
+    },
+    "Apply" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Применить"
+          }
+        }
+      }
+    },
     "Cancel" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отменить"
+          }
+        }
+      }
+    },
+    "Check the profile and enter each value on a single line." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Проверьте профиль. Введите имя пользователя и пароль без переносов строк."
           }
         }
       }
@@ -61,12 +101,52 @@
         }
       }
     },
+    "Couldn’t check the active VPNs. Try saving again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось проверить активные VPN. Попробуйте сохранить ещё раз."
+          }
+        }
+      }
+    },
+    "Couldn’t reconnect" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось подключиться заново"
+          }
+        }
+      }
+    },
+    "Couldn’t restore the previous app list. Reconnect the tunnel to reload its settings." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось восстановить прежний список приложений. Переподключите туннель, чтобы загрузить его настройки заново."
+          }
+        }
+      }
+    },
     "Couldn’t save" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось сохранить"
+          }
+        }
+      }
+    },
+    "Credentials are stored in the Keychain and included in exports." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя пользователя и пароль сохраняются в Связке ключей и попадают в экспортируемую конфигурацию."
           }
         }
       }
@@ -121,6 +201,16 @@
         }
       }
     },
+    "Enter OpenVPN credentials…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввести данные для входа в OpenVPN…"
+          }
+        }
+      }
+    },
     "Enter a name." : {
       "localizations" : {
         "ru" : {
@@ -147,6 +237,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Создать новую пару ключей"
+          }
+        }
+      }
+    },
+    "In Text mode, paste a WireGuard or OpenVPN profile or an Outline access key." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В режиме «Текст» можно вставить конфигурацию WireGuard или OpenVPN либо ключ доступа Outline."
           }
         }
       }
@@ -211,6 +311,26 @@
         }
       }
     },
+    "OpenVPN credentials" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Данные для входа в OpenVPN"
+          }
+        }
+      }
+    },
+    "Password" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пароль"
+          }
+        }
+      }
+    },
     "Peer" : {
       "localizations" : {
         "ru" : {
@@ -257,6 +377,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Проблемы"
+          }
+        }
+      }
+    },
+    "Protocol" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Протокол"
           }
         }
       }
@@ -341,6 +471,16 @@
         }
       }
     },
+    "Text mode shows the full configuration, including secrets." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В режиме «Текст» видна вся конфигурация, включая ключи и пароли."
+          }
+        }
+      }
+    },
     "The tunnel is connected. It will disconnect and connect again with the new settings." : {
       "localizations" : {
         "ru" : {
@@ -371,12 +511,32 @@
         }
       }
     },
+    "Tunnel configuration" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Конфигурация туннеля"
+          }
+        }
+      }
+    },
     "Use at most %lld characters." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не больше %lld символов."
+          }
+        }
+      }
+    },
+    "Username" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя пользователя"
           }
         }
       }

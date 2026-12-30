@@ -3,7 +3,26 @@ import TunnelConfiguration
 
 extension ConfigurationIssueKind {
     public var message: LocalizedStringResource {
-        documentMessage ?? keyMessage ?? contentMessage
+        profileMessage ?? documentMessage ?? keyMessage ?? contentMessage
+    }
+
+    private var profileMessage: LocalizedStringResource? {
+        switch self {
+        case .invalidOutlineKey:
+            .moduleResource("Use a static Outline access key (ss://) with a supported AEAD cipher.")
+        case .invalidOpenVPNProfile:
+            .moduleResource(
+                "OpenVPN needs a remote, inline CA and one control key (tls-auth, tls-crypt or tls-crypt-v2).")
+        case .unsupportedOpenVPNDirective:
+            .moduleResource("Unsupported OpenVPN option. Use a self-contained TUN profile with AEAD and no scripts.")
+        case .missingOpenVPNLogin:
+            .moduleResource("Enter your OpenVPN username and password.")
+        case .additionalOpenVPNRemotes:
+            .moduleResource("Splitway uses only the first OpenVPN server.")
+        case .openVPNRoutingOverride:
+            .moduleResource("Splitway uses its own routing rules and DNS from the server or the default resolvers.")
+        default: nil
+        }
     }
 
     private var documentMessage: LocalizedStringResource? {

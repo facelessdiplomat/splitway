@@ -31,16 +31,6 @@
         }
       }
     },
-    "Import your WireGuard tunnel and choose which apps use it. Everything else stays direct." : {
-      "localizations" : {
-        "ru" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Импортируйте свой туннель WireGuard и выберите приложения, которые пойдут через него. Остальное — напрямую."
-          }
-        }
-      }
-    },
     "Import your WireGuard tunnel and choose which services use it. Everything else stays direct." : {
       "localizations" : {
         "ru" : {
@@ -67,6 +57,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не сейчас"
+          }
+        }
+      }
+    },
+    "Set a primary VPN for all traffic and choose other VPNs for specific apps." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Назначьте основной VPN для всего трафика и выберите другие VPN для отдельных приложений."
           }
         }
       }

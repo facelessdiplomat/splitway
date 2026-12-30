@@ -17,7 +17,7 @@ struct TunnelCreationUseCaseTests {
                 TunnelRecord(id: tunnel.id, name: tunnel.name, routingPolicy: .default)
             ])
         #expect(
-            await environment.secrets.texts[tunnel.id] == WgQuickConfigurationSerializer.serialize(tunnel.configuration)
+            await environment.secrets.texts[tunnel.id] == tunnel.profile.text
         )
     }
 

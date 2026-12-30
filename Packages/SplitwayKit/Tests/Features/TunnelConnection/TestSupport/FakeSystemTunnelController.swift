@@ -40,6 +40,10 @@ public actor FakeSystemTunnelController: SystemTunnelController {
         status
     }
 
+    public func refreshStatus() async {
+        updatesContinuation.yield(status)
+    }
+
     public nonisolated func statusUpdates() -> AsyncStream<SystemConnectionStatus> {
         updates
     }

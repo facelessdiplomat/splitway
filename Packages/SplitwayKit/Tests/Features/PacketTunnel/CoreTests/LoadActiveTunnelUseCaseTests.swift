@@ -21,10 +21,23 @@ struct LoadActiveTunnelUseCaseTests {
 
         #expect(activeTunnel.id == tunnelID)
         #expect(
-            activeTunnel.configuration
-                == (try #require(WgQuickConfigurationParser.parse(WgQuickFixtures.minimal).configuration)))
+            activeTunnel.profile
+                == .wireGuard(try #require(WgQuickConfigurationParser.parse(WgQuickFixtures.minimal).configuration)))
         #expect(activeTunnel.routingPolicy.whenTunnelUnavailable == .bypass)
     }
+
+    #if os(macOS)
+        @Test(arguments: [ProtocolFixtures.outline, ProtocolFixtures.openVPN])
+        func loadsAProfileByIdentifierFromExtensionSecrets(_ text: String) async throws {
+            let secrets = InMemoryTunnelSecretStore(texts: [tunnelID: text])
+            let policy = RoutingPolicy(mode: .selectedApplications(ApplicationSelection([])))
+            let configuration = TunnelProviderConfiguration(tunnelID: tunnelID, routingPolicy: policy)
+            let active = try await LoadActiveTunnelUseCase(secrets: secrets).execute(configuration: configuration)
+
+            #expect(active.profile.text == text)
+            #expect(active.routingPolicy == policy)
+        }
+    #endif
 
     @Test
     func reportsASlotWithoutATunnel() async {

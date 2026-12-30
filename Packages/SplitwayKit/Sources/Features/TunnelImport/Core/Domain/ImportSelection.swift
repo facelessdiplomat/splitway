@@ -1,8 +1,10 @@
+import TunnelConfiguration
 import TunnelLibrary
 
 public struct ImportSelection: Sendable, Equatable {
     public let preview: ImportPreview
     private var selectedIndices: Set<Int>
+    private var authenticatedProfiles: [Int: TunnelProfile] = [:]
     private var chosenNames: [Int: TunnelName] = [:]
 
     public init(preview: ImportPreview) {
@@ -18,6 +20,21 @@ public struct ImportSelection: Sendable, Equatable {
         !selectedIndices.isEmpty
     }
 
+    public var isReady: Bool {
+        hasSelection && selectedIndices.allSatisfy { profile(at: $0) != nil }
+    }
+
+    public mutating func setCredentials(username: String, password: String, at index: Int) {
+        guard preview.candidates.indices.contains(index), let login = preview.candidates[index].pendingLogin else {
+            return
+        }
+        authenticatedProfiles[index] = login.profile(username: username, password: password)
+    }
+
+    private func profile(at index: Int) -> TunnelProfile? {
+        preview.candidates[index].profile ?? authenticatedProfiles[index]
+    }
+
     public var importNames: [Int: TunnelName] {
         var takenNames = preview.existingNames
         var names: [Int: TunnelName] = [:]
@@ -30,12 +47,13 @@ public struct ImportSelection: Sendable, Equatable {
     }
 
     public var candidatesToImport: [ImportCandidate] {
+        guard isReady else { return [] }
         let names = importNames
         return preview.candidates.indices.compactMap { index in
-            guard let name = names[index], let configuration = preview.candidates[index].configuration else {
+            guard let name = names[index], let profile = profile(at: index) else {
                 return nil
             }
-            return ImportCandidate(proposedName: name, configuration: configuration)
+            return ImportCandidate(proposedName: name, profile: profile)
         }
     }
 

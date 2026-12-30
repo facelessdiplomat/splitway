@@ -5,6 +5,7 @@ public struct TunnelDraft: Sendable, Equatable {
     public var name: String
     public var interface = InterfaceDraft()
     public private(set) var peers: [PeerDraft] = []
+    public private(set) var textProfile: TunnelProfile?
     private var nextPeerNumber = 0
 
     public init(name: String, text: String) {
@@ -17,7 +18,7 @@ public struct TunnelDraft: Sendable, Equatable {
     }
 
     public var text: String {
-        TunnelDraftTextCodec.text(of: interface, peers: peers)
+        textProfile?.text ?? TunnelDraftTextCodec.text(of: interface, peers: peers)
     }
 
     public var validation: TunnelDraftValidation {
@@ -45,6 +46,19 @@ public struct TunnelDraft: Sendable, Equatable {
     }
 
     public mutating func replaceConfiguration(withText text: String) {
+        switch TunnelProfile.parse(text).profile {
+        case .openVPN(let profile):
+            textProfile = .openVPN(profile)
+        case .outline(let profile):
+            textProfile = .outline(profile)
+        case .wireGuard, nil:
+            textProfile = nil
+        }
+        if textProfile != nil {
+            interface = InterfaceDraft()
+            peers = []
+            return
+        }
         let sections = WgQuickConfigurationParser.rawSections(of: text)
         interface = TunnelDraftTextCodec.interface(in: sections)
         peers = []

@@ -7,13 +7,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Splitway uses this network extension to run your WireGuard tunnels and to route the apps you choose through them."
+            "value" : "Splitway uses this network extension to run your VPN tunnels and to route the apps you choose through them."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Splitway использует это сетевое расширение, чтобы подключать туннели WireGuard и направлять через них выбранные приложения."
+            "value" : "Splitway использует это сетевое расширение, чтобы подключать VPN-туннели и направлять через них выбранные приложения."
           }
         }
       }

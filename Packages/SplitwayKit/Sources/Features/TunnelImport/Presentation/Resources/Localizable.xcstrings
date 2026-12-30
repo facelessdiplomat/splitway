@@ -71,6 +71,16 @@
         }
       }
     },
+    "Choose a VPN profile, an Outline access key or a ZIP archive." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выберите профиль VPN, ключ доступа Outline или ZIP-архив."
+          }
+        }
+      }
+    },
     "Choose a photo of the QR code instead." : {
       "localizations" : {
         "ru" : {
@@ -131,12 +141,32 @@
         }
       }
     },
+    "Copy a configuration or an Outline access key and try again." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопируйте конфигурацию или ключ доступа Outline и попробуйте ещё раз."
+          }
+        }
+      }
+    },
     "Couldn’t import" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось импортировать"
+          }
+        }
+      }
+    },
+    "Credentials are stored in the Keychain and included in exports." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя пользователя и пароль сохраняются в Связке ключей и включаются в экспорт."
           }
         }
       }
@@ -247,6 +277,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть Настройки"
+          }
+        }
+      }
+    },
+    "Password" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пароль"
           }
         }
       }
@@ -377,6 +417,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Имя туннеля"
+          }
+        }
+      }
+    },
+    "Username" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Имя пользователя"
           }
         }
       }

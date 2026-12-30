@@ -30,7 +30,7 @@ type Tunnel struct {
 }
 
 func StartOnFileDescriptor(fileDescriptor int, configuration string, logger *device.Logger) (*Tunnel, error) {
-	tunnelInterface, err := openTunnelInterface(fileDescriptor)
+	tunnelInterface, err := OpenTunnelInterface(fileDescriptor)
 	if err != nil {
 		return nil, err
 	}
@@ -100,7 +100,7 @@ func (tunnel *Tunnel) Stop() {
 	tunnel.device.Close()
 }
 
-func openTunnelInterface(fileDescriptor int) (tun.Device, error) {
+func OpenTunnelInterface(fileDescriptor int) (tun.Device, error) {
 	duplicate, err := unix.Dup(fileDescriptor)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %w", ErrTunnelInterfaceUnavailable, err)

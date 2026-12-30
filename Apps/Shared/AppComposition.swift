@@ -199,7 +199,6 @@ struct AppComposition {
             actions: TunnelEditorActions(
                 createTunnel: library.createTunnel,
                 updateTunnel: library.updateTunnel,
-                renameTunnel: library.renameTunnel,
                 activityProbe: connection.activityProbe,
                 activateTunnel: connection.activateTunnel,
                 deactivateTunnel: connection.deactivateTunnel,

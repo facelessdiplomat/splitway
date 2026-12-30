@@ -11,6 +11,23 @@ import TunnelLibraryTestSupport
 @Suite
 struct SecretDeliveringTunnelControllerTests {
     @Test
+    func additionalProfileSecretIsDeliveredWithoutReinstallingTheActiveSlot() async throws {
+        let tunnel = try Self.tunnel()
+        let extensionStore = InMemoryTunnelSecretStore()
+        let systemController = FakeSystemTunnelController()
+        let controller = Self.controller(
+            wrapping: systemController,
+            local: InMemoryTunnelSecretStore(texts: [tunnel.id: "configuration"]),
+            channel: LoopbackExtensionSecretChannel(extensionStore: extensionStore)
+        )
+
+        try await controller.prepareAdditionalProfile(tunnel)
+
+        #expect(await extensionStore.texts[tunnel.id] == "configuration")
+        #expect(await systemController.operations.isEmpty)
+    }
+
+    @Test
     func deliversTheSecretBeforeInstallingTheTunnel() async throws {
         let tunnel = try Self.tunnel()
         let extensionStore = InMemoryTunnelSecretStore()
@@ -26,6 +43,29 @@ struct SecretDeliveringTunnelControllerTests {
         #expect(await extensionStore.texts[tunnel.id] == "configuration")
         #expect(await systemController.operations == [.install(tunnel.id)])
     }
+
+    #if os(macOS)
+        @Test
+        func deliversALargeInlineOpenVPNProfileBeforeActivation() async throws {
+            let prefix = ProtocolFixtures.openVPN + "\n#"
+            let size = WgQuickConfigurationParser.maximumConfigurationSize
+            let text = prefix + String(repeating: "x", count: size - prefix.utf8.count)
+            let profile = try #require(TunnelProfile.parse(text).profile)
+            let tunnel = Tunnel(name: try TunnelName("Office"), profile: profile)
+            let extensionStore = InMemoryTunnelSecretStore()
+            let systemController = FakeSystemTunnelController()
+            let controller = Self.controller(
+                wrapping: systemController,
+                local: InMemoryTunnelSecretStore(texts: [tunnel.id: text]),
+                channel: LoopbackExtensionSecretChannel(extensionStore: extensionStore)
+            )
+
+            try await controller.install(tunnel)
+
+            #expect(await extensionStore.texts[tunnel.id] == text)
+            #expect(await systemController.operations == [.install(tunnel.id)])
+        }
+    #endif
 
     @Test
     func doesNotInstallATunnelWhenTheExtensionIsUnreachable() async throws {

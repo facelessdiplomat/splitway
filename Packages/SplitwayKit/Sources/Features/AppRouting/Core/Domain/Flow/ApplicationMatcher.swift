@@ -19,7 +19,12 @@ public struct ApplicationMatcher: Sendable {
     }
 
     public func matches(_ source: SourceApplication) -> Bool {
-        matchesItself(source) || source.launchers.contains(where: matchesItself)
+        matchDepth(of: source) != nil
+    }
+
+    public func matchDepth(of source: SourceApplication) -> Int? {
+        if matchesItself(source) { return 0 }
+        return source.launchers.firstIndex(where: matchesItself).map { $0 + 1 }
     }
 
     private func matchesItself(_ source: SourceApplication) -> Bool {

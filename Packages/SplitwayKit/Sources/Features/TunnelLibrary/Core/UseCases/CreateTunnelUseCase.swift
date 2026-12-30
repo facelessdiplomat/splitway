@@ -13,10 +13,18 @@ public struct CreateTunnelUseCase: Sendable {
         configuration: TunnelConfiguration,
         routingPolicy: RoutingPolicy = .default
     ) async throws(TunnelLibraryError) -> Tunnel {
+        try await execute(name: name, profile: .wireGuard(configuration), routingPolicy: routingPolicy)
+    }
+
+    public func execute(
+        name: TunnelName,
+        profile: TunnelProfile,
+        routingPolicy: RoutingPolicy = .default
+    ) async throws(TunnelLibraryError) -> Tunnel {
         let existingRecords = try await persistence.records.loadRecords()
         let tunnel = Tunnel(
             name: UniqueTunnelNameResolver.uniqueName(for: name, takenNames: existingRecords.map(\.name)),
-            configuration: configuration,
+            profile: profile,
             routingPolicy: routingPolicy
         )
         try await persistence.add(tunnel, after: existingRecords)

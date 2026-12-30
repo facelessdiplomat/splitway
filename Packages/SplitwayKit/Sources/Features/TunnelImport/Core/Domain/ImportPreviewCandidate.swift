@@ -5,12 +5,18 @@ public struct ImportPreviewCandidate: Sendable, Equatable {
     public let source: ImportSource
     public let proposedName: TunnelName
     public let uniqueName: TunnelName
-    public let configuration: TunnelConfiguration?
+    public let profile: TunnelProfile?
+    public let endpoint: Endpoint?
+    let pendingLogin: PendingOpenVPNLogin?
     public let issues: [ConfigurationIssue]
     public let alreadyImportedAs: TunnelName?
 
     public var isImportable: Bool {
-        configuration != nil
+        profile != nil || requiresCredentials
+    }
+
+    public var requiresCredentials: Bool {
+        pendingLogin != nil
     }
 
     public var hasNameConflict: Bool {

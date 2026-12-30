@@ -35,15 +35,15 @@ struct TunnelPersistence: Sendable {
 
     func tunnel(for record: TunnelRecord) async throws(TunnelLibraryError) -> Tunnel {
         let text = try await configurationText(for: record.id)
-        guard let configuration = WgQuickConfigurationParser.parse(text).configuration else {
+        guard let profile = TunnelProfile.parse(text).profile else {
             throw .unreadableConfiguration(record.id)
         }
         return Tunnel(
-            id: record.id, name: record.name, configuration: configuration, routingPolicy: record.routingPolicy)
+            id: record.id, name: record.name, profile: profile, routingPolicy: record.routingPolicy)
     }
 
     func add(_ tunnel: Tunnel, after existingRecords: [TunnelRecord]) async throws(TunnelLibraryError) {
-        try await saveConfigurationText(WgQuickConfigurationSerializer.serialize(tunnel.configuration), for: tunnel.id)
+        try await saveConfigurationText(tunnel.profile.text, for: tunnel.id)
         do {
             try await records.saveRecords(existingRecords + [TunnelRecord(tunnel)])
         } catch {

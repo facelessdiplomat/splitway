@@ -14,7 +14,7 @@ public final class TunnelListModel {
     public var searchText = ""
     private var hasLoaded = false
     private var hasExplainedSystemPrompt = false
-    private var pendingActivation: TunnelIdentifier?
+    private var pendingActivations: [TunnelIdentifier: UUID] = [:]
     private var entries: [TunnelLibraryEntry] = []
     private var slot = SlotState.empty
     private var serviceNames: [ServiceIdentifier: String] = [:]
@@ -29,6 +29,10 @@ public final class TunnelListModel {
 
     public var isEmpty: Bool {
         hasLoaded && rows.isEmpty
+    }
+
+    public var activePrimary: TunnelRow? {
+        rows.first { $0.isConnectionActive && $0.routingMode == .allTraffic }
     }
 
     public var visibleRows: [TunnelRow] {
@@ -88,16 +92,26 @@ public final class TunnelListModel {
 
     public func toggleConnection(of row: TunnelRow) async {
         guard !row.isConnectionActive else {
-            pendingActivation = nil
+            pendingActivations[row.id] = nil
             rebuildRows()
-            await connection.deactivateTunnel.execute()
+            do {
+                try await connection.deactivateTunnel.execute(row.id)
+            } catch {
+                alert = .connection(error, tunnel: row.id)
+            }
             return
         }
-        guard slot.tunnelID != nil || hasExplainedSystemPrompt else {
+        guard slot.tunnelID != nil || hasExplainedSystemPrompt || rows.contains(where: \.isConnectionActive) else {
             tunnelAwaitingSystemPrompt = row.id
             return
         }
         await activate(row.id)
+    }
+
+    public func disconnectAll() async {
+        pendingActivations.removeAll()
+        rebuildRows()
+        await connection.deactivateTunnel.execute()
     }
 
     public func continueToSystemPrompt() async {
@@ -159,22 +173,25 @@ public final class TunnelListModel {
 
     private func activate(_ tunnelID: TunnelIdentifier) async {
         guard let tunnel = tunnel(withID: tunnelID) else { return }
-        pendingActivation = tunnelID
+        let attempt = UUID()
+        pendingActivations[tunnelID] = attempt
         rebuildRows()
         do {
             try await connection.activateTunnel.execute(tunnel)
         } catch {
-            alert = .connection(error, tunnel: tunnelID)
+            if pendingActivations[tunnelID] == attempt {
+                alert = .connection(error, tunnel: tunnelID)
+            }
         }
-        if pendingActivation == tunnelID {
-            pendingActivation = nil
+        if pendingActivations[tunnelID] == attempt {
+            pendingActivations[tunnelID] = nil
             rebuildRows()
         }
     }
 
     private func rebuildRows() {
         rows = entries.map { entry in
-            entry.row(in: slot, activating: pendingActivation, naming: serviceNames)
+            entry.row(in: slot, isActivating: pendingActivations[entry.id] != nil, naming: serviceNames)
         }
     }
 }

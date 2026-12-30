@@ -5,13 +5,6 @@ import Synchronization
 import TunnelEngine
 
 public final class ProxiedFlowRouter: Sendable {
-    private struct ActiveRuntime: Sendable {
-        let runtime: TransparentProxyRuntime
-        let decider: FlowRoutingDecider
-        let readiness: TunnelReadiness
-        let generation: Int
-    }
-
     private struct State: Sendable {
         var runtime: TransparentProxyRuntime?
         var decider: FlowRoutingDecider?
@@ -91,8 +84,17 @@ public final class ProxiedFlowRouter: Sendable {
 
     public func handleStream(_ flow: any ProxiedStreamFlow, request: ProxiedFlowRequest) -> Bool {
         guard let active = activeRuntime() else { return false }
+        return handleStream(flow, request: request, source: sourceApplication(for: request), in: active)
+    }
+
+    func handleStream(
+        _ flow: any ProxiedStreamFlow,
+        request: ProxiedFlowRequest,
+        source: SourceApplication,
+        in active: ActiveRuntime
+    ) -> Bool {
         let target = active.runtime.plan.dnsRedirection.target(for: request.remoteEndpoint)
-        switch decision(for: request, target: target, transport: .tcp, in: active) {
+        switch active.decision(for: request, source: source, target: target, transport: .tcp) {
         case .direct:
             return false
         case .block:
@@ -109,9 +111,18 @@ public final class ProxiedFlowRouter: Sendable {
 
     public func handleDatagrams(_ flow: any ProxiedDatagramFlow, request: ProxiedFlowRequest) -> Bool {
         guard let active = activeRuntime() else { return false }
+        return handleDatagrams(flow, request: request, source: sourceApplication(for: request), in: active)
+    }
+
+    func handleDatagrams(
+        _ flow: any ProxiedDatagramFlow,
+        request: ProxiedFlowRequest,
+        source: SourceApplication,
+        in active: ActiveRuntime
+    ) -> Bool {
         let redirection = active.runtime.plan.dnsRedirection
         let target = redirection.target(for: request.remoteEndpoint)
-        switch decision(for: request, target: target, transport: .udp, in: active) {
+        switch active.decision(for: request, source: source, target: target, transport: .udp) {
         case .direct:
             return false
         case .block:
@@ -126,14 +137,13 @@ public final class ProxiedFlowRouter: Sendable {
             )
             return true
         case .tunnel:
-            startDatagramRelay(for: flow, redirectedBy: redirection, in: active)
+            startDatagramRelay(for: flow, in: active)
             return true
         }
     }
 
     private func startDatagramRelay(
         for flow: any ProxiedDatagramFlow,
-        redirectedBy redirection: DNSQueryRedirection,
         in active: ActiveRuntime
     ) {
         let relay = UDPFlowRelay(
@@ -143,13 +153,12 @@ public final class ProxiedFlowRouter: Sendable {
             environment: environment,
             replyObserver: addresses.recordingAnswers(into: active.runtime.answeredNames)
         ) { endpoint in
-            let destination = redirection.target(for: endpoint)
-            return UserspaceNetworkDestination(address: destination.address, port: destination.port)
+            active.datagramDestination(for: endpoint)
         }
         track(relay, generation: active.generation)
     }
 
-    private func activeRuntime() -> ActiveRuntime? {
+    func activeRuntime() -> ActiveRuntime? {
         state.withLock { state in
             guard let runtime = state.runtime, let decider = state.decider else { return nil }
             return ActiveRuntime(
@@ -157,21 +166,10 @@ public final class ProxiedFlowRouter: Sendable {
         }
     }
 
-    private func decision(
-        for request: ProxiedFlowRequest,
-        target: FlowEndpoint,
-        transport: FlowTransport,
-        in active: ActiveRuntime
-    ) -> FlowRouteDecision {
+    func sourceApplication(for request: ProxiedFlowRequest) -> SourceApplication {
         let source = sourceResolver.sourceApplication(of: request.auditToken, signedAs: request.signingIdentifier)
         attribution.inspect(source)
-        let flow = FlowDescriptor(
-            source: source,
-            destination: .address(target.address),
-            port: target.port.value,
-            transport: transport
-        )
-        return active.decider.decision(for: flow, tunnel: active.readiness)
+        return source
     }
 
     private func startStreamRelay(

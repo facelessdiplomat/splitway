@@ -1,6 +1,7 @@
 import Foundation
 import SecretDelivery
 import SecretDeliveryInfrastructure
+import TransparentProxyInfrastructure
 
 struct ExtensionSecretDelivery {
     private static let networkExtensionKey = "NetworkExtension"
@@ -24,7 +25,8 @@ struct ExtensionSecretDelivery {
         listener = SecretDeliveryListener(
             machServiceName: machServiceName,
             store: SystemKeychainSecretStore(),
-            clientRequirement: requirement
+            clientRequirement: requirement,
+            eraseExtensionData: { try await FileProxyProfileStore().removeAll() }
         )
     }
 

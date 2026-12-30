@@ -1,10 +1,23 @@
+import Foundation
 import TunnelCoreFramework
 import TunnelEngine
 
-final class TunnelCoreWireGuardDevice: RunningTunnelInterfaceDevice {
+final class TunnelCoreDevice: RunningTunnelInterfaceDevice {
+    enum StatisticsFormat {
+        case wireGuard
+        case aggregate
+    }
+
+    private struct Counters: Decodable {
+        let received: UInt64
+        let sent: UInt64
+    }
+
+    private let statistics: StatisticsFormat
     private let handle: Int32
 
-    init(handle: Int32) {
+    init(handle: Int32, statistics: StatisticsFormat = .wireGuard) {
+        self.statistics = statistics
         self.handle = handle
     }
 
@@ -29,7 +42,14 @@ final class TunnelCoreWireGuardDevice: RunningTunnelInterfaceDevice {
         guard let response else { throw .internalFailure }
         defer { tc_free(response) }
         do {
-            return try UAPIRuntimeStatisticsParser.parse(String(cString: response))
+            let text = String(cString: response)
+            switch statistics {
+            case .wireGuard:
+                return try UAPIRuntimeStatisticsParser.parse(text)
+            case .aggregate:
+                let totals = try JSONDecoder().decode(Counters.self, from: Data(text.utf8))
+                return RuntimeStatistics(receivedByteCount: totals.received, transmittedByteCount: totals.sent)
+            }
         } catch {
             throw .unreadableStatistics
         }

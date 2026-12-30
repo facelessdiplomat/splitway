@@ -27,7 +27,11 @@ public struct RoutingSection: View {
                     mode.title.tag(mode)
                 }
             } label: {
-                Text("Through the tunnel", bundle: .module)
+                #if os(macOS)
+                    Text("VPN role", bundle: .module)
+                #else
+                    Text("Through the tunnel", bundle: .module)
+                #endif
             }
             RoutingSelectionSummary(model: model)
             if let chooseApplications {
@@ -53,6 +57,10 @@ public struct RoutingSection: View {
         } header: {
             Text("Routing", bundle: .module)
                 .foregroundStyle(.supportingText)
+        } footer: {
+            #if os(macOS)
+                model.selectedMode.routingExplanation
+            #endif
         }
     }
 

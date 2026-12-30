@@ -1,4 +1,5 @@
 import Testing
+import TunnelConfiguration
 import TunnelConfigurationPresentation
 import UniformTypeIdentifiers
 
@@ -20,13 +21,19 @@ struct ImportableFileTypesTests {
     func listsEveryTypeOnce() {
         let types = ImportableFileTypes.types { _ in [.wireGuardConfiguration, .plainText] }
 
-        #expect(Set(types) == [.wireGuardConfiguration, .zip, .plainText])
-        #expect(types.count == 3)
+        #if os(macOS)
+            #expect(
+                Set(types) == [.wireGuardConfiguration, .openVPNConfiguration, .outlineConfiguration, .zip, .plainText])
+            #expect(types.count == 5)
+        #else
+            #expect(Set(types) == [.wireGuardConfiguration, .zip, .plainText])
+            #expect(types.count == 3)
+        #endif
     }
 
-    @Test
-    func acceptsTheTypeThisSystemAssignsToConfigurationFiles() throws {
-        let systemType = try #require(UTType(filenameExtension: "conf"))
+    @Test(arguments: TunnelProfile.fileExtensions)
+    func acceptsTheTypeThisSystemAssignsToConfigurationFiles(_ fileExtension: String) throws {
+        let systemType = try #require(UTType(filenameExtension: fileExtension))
 
         #expect(ImportableFileTypes.types().contains(systemType))
     }

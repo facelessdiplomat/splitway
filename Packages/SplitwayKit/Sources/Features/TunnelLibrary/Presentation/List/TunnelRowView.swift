@@ -27,9 +27,20 @@ struct TunnelRowView: View {
             Text(verbatim: row.name)
                 .font(.headline)
             if let routingMode = row.routingMode {
-                routingMode.title
-                    .font(.subheadline)
-                    .foregroundStyle(.supportingText)
+                ViewThatFits(in: .horizontal) {
+                    #if os(macOS)
+                        if let protocolName = row.protocolName {
+                            HStack(spacing: 4) {
+                                Text(verbatim: protocolName)
+                                Text(verbatim: "·").accessibilityHidden(true)
+                                routingMode.title
+                            }
+                        }
+                    #endif
+                    routingMode.title
+                }
+                .font(.subheadline)
+                .foregroundStyle(.supportingText)
             }
             StatusBadge(row.status.title, tone: row.status.tone)
         }

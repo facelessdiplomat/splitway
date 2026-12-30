@@ -4,6 +4,7 @@ import Foundation
 import PacketTunnel
 import PacketTunnelInfrastructure
 import TunnelCoreAdapter
+import TunnelEngine
 import TunnelLibrary
 
 #if os(macOS)
@@ -41,9 +42,17 @@ struct PacketTunnelComposition: Sendable {
             interfaceLocator: UtunDescriptorLocator(),
             endpointResolver: SystemEndpointResolver(),
             pathMonitor: NetworkPathObserver(),
-            routingPlanner: Self.routingPlanner(in: bundle)
+            routingPlanner: Self.routingPlanner(in: bundle), profileEngine: Self.profileEngine
         )
         loadActiveTunnel = LoadActiveTunnelUseCase(secrets: Self.secretStore)
+    }
+
+    private static var profileEngine: (any ProfileEngine)? {
+        #if os(macOS)
+            TunnelCoreProfileEngine()
+        #else
+            nil
+        #endif
     }
 
     private static func routingPlanner(in bundle: Bundle) -> PlanTunnelRoutingUseCase {

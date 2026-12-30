@@ -6,7 +6,7 @@ struct TunnelExportPresenter: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .alert(Text("Export private keys?", bundle: .module), isPresented: isConfirming) {
+            .alert(Text("Export keys and passwords?", bundle: .module), isPresented: isConfirming) {
                 Button {
                     Task.immediate { await model.confirmExport() }
                 } label: {
@@ -19,7 +19,7 @@ struct TunnelExportPresenter: ViewModifier {
                 }
             } message: {
                 Text(
-                    "The exported file contains private keys. Anyone who gets it can connect as you. Keep it safe.",
+                    "The file may contain keys and passwords. Anyone who gets it can connect as you. Keep it safe.",
                     bundle: .module
                 )
             }

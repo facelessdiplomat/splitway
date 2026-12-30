@@ -13,6 +13,18 @@ struct TunnelSlotDescriptionTests {
         #expect(TunnelSlotDescription.serverAddress(for: tunnel) == "vpn.example.com:51820")
     }
 
+    #if os(macOS)
+        @Test(arguments: [
+            (ProtocolFixtures.openVPN, "vpn.example.com:1194"), (ProtocolFixtures.outline, "edge.example:444"),
+        ])
+        func onlyShowsTheEndpointOfAnImportedProfile(text: String, endpoint: String) throws {
+            let profile = try #require(TunnelProfile.parse(text).profile)
+            let tunnel = Tunnel(name: try TunnelName("VPN"), profile: profile)
+
+            #expect(TunnelSlotDescription.serverAddress(for: tunnel) == endpoint)
+        }
+    #endif
+
     @Test
     func fallsBackToTheTunnelNameWithoutEndpoints() throws {
         let fixture = WgQuickFixtures.minimal.replacingOccurrences(of: "Endpoint = vpn.example.com:51820\n", with: "")

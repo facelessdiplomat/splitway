@@ -10,12 +10,20 @@ public final class TunnelDetailModel {
     public private(set) var peers: [PeerStatisticsRow] = []
     public private(set) var statisticsProblem: RuntimeStatisticsError?
     public private(set) var hasUnansweredFirstHandshake = false
+    public private(set) var tunnelActivity: RuntimeStatistics?
 
-    private let configuration: TunnelConfiguration
+    private let tunnelID: TunnelIdentifier
+    private let configuredPeers: [PeerConfiguration]?
     private let polling: TunnelStatisticsPolling
 
     public init(tunnel: Tunnel, polling: TunnelStatisticsPolling) {
-        configuration = tunnel.configuration
+        tunnelID = tunnel.id
+        switch tunnel.profile {
+        case .wireGuard(let configuration):
+            configuredPeers = configuration.peers
+        case .openVPN, .outline:
+            configuredPeers = nil
+        }
         self.polling = polling
         show(nil)
     }
@@ -33,7 +41,7 @@ public final class TunnelDetailModel {
     public func refreshStatistics() async {
         let outcome: Result<RuntimeStatistics, RuntimeStatisticsError>
         do {
-            outcome = .success(try await polling.fetchStatistics.execute())
+            outcome = .success(try await polling.fetchStatistics.execute(for: tunnelID))
         } catch {
             outcome = .failure(error)
         }
@@ -47,10 +55,14 @@ public final class TunnelDetailModel {
     }
 
     private func show(_ statistics: RuntimeStatistics?, problem: RuntimeStatisticsError? = nil) {
-        let now = polling.clock.now()
         statisticsProblem = problem
+        guard let configuredPeers else {
+            tunnelActivity = statistics
+            return
+        }
+        let now = polling.clock.now()
         hasUnansweredFirstHandshake = statistics?.hasUnansweredFirstHandshake ?? false
-        peers = configuration.peers.map { peer in
+        peers = configuredPeers.map { peer in
             let peerStatistics = statistics?.peers.first { reported in reported.publicKey == peer.publicKey }
             return PeerStatisticsRow(peer: peer, statistics: peerStatistics, now: now)
         }

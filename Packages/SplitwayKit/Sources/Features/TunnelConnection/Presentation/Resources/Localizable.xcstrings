@@ -1,6 +1,26 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "A selected app already uses another VPN. Remove the app here or disconnect that VPN." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одно из выбранных приложений уже использует другой VPN. Уберите его из этого профиля или отключите другой VPN."
+          }
+        }
+      }
+    },
+    "App already assigned" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложение уже назначено"
+          }
+        }
+      }
+    },
     "Configuration missing" : {
       "localizations" : {
         "ru" : {
@@ -51,12 +71,12 @@
         }
       }
     },
-    "Only All traffic works in this version. Choose it in the tunnel’s routing settings." : {
+    "Choose a routing mode supported by this tunnel on this device." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В этой версии работает только режим «Весь трафик». Выберите его в настройках маршрутизации туннеля."
+            "value" : "Выберите режим маршрутизации, который доступен для этого туннеля на вашем устройстве."
           }
         }
       }
@@ -111,12 +131,12 @@
         }
       }
     },
-    "The server in Endpoint couldn’t be found. Check the endpoint and your connection." : {
+    "The VPN server couldn’t be found. Check its address and your internet connection." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Не удалось найти сервер из поля «Конечная точка». Проверьте адрес и подключение к интернету."
+            "value" : "Не удалось найти сервер VPN. Проверьте его адрес и подключение к интернету."
           }
         }
       }
@@ -131,12 +151,12 @@
         }
       }
     },
-    "The system refused to start the tunnel. Make sure no other VPN is connecting." : {
+    "The system refused to start the tunnel. Check the VPN settings and try again." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Система не дала запустить туннель. Убедитесь, что сейчас не подключается другой VPN."
+            "value" : "Система не разрешила подключить туннель. Проверьте настройки VPN и попробуйте ещё раз."
           }
         }
       }
@@ -201,22 +221,22 @@
         }
       }
     },
-    "WireGuard couldn’t use this configuration. Check the keys and the allowed IPs." : {
+    "Splitway couldn’t use this configuration. Check the server, keys and sign-in details." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WireGuard не смог использовать эту конфигурацию. Проверьте ключи и разрешённые IP."
+            "value" : "Splitway не удалось использовать эту конфигурацию. Проверьте адрес сервера, ключи и данные для входа."
           }
         }
       }
     },
-    "WireGuard stopped unexpectedly. Try connecting again." : {
+    "The VPN connection stopped unexpectedly. Try connecting again." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "WireGuard неожиданно остановился. Попробуйте подключиться ещё раз."
+            "value" : "Подключение VPN неожиданно прервалось. Попробуйте подключиться ещё раз."
           }
         }
       }

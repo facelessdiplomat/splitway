@@ -18,8 +18,15 @@ type Options struct {
 	MTU        int
 }
 
+type Tunnel interface {
+	Apply(string) error
+	Configuration() (string, error)
+	BumpSockets() error
+	Stop()
+}
+
 type Network struct {
-	tunnel      *fdtunnel.Tunnel
+	tunnel      Tunnel
 	stack       *netstack.Net
 	connections *connectionRegistry
 	stopOnce    sync.Once
@@ -39,7 +46,11 @@ func Start(options Options, configuration string, logger *device.Logger) (*Netwo
 	if err != nil {
 		return nil, err
 	}
-	return &Network{tunnel: tunnel, stack: stack, connections: newConnectionRegistry()}, nil
+	return NewNetwork(stack, tunnel), nil
+}
+
+func NewNetwork(stack *netstack.Net, tunnel Tunnel) *Network {
+	return &Network{tunnel: tunnel, stack: stack, connections: newConnectionRegistry()}
 }
 
 func (network *Network) Apply(configuration string) error {

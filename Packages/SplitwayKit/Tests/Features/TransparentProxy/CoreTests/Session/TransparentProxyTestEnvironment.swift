@@ -50,7 +50,12 @@ struct TransparentProxyTestEnvironment {
     let attributionLog = RecordingSuspiciousAttributionLog()
     let session: TransparentProxySession
 
-    init(network: InMemoryUserspaceNetwork = InMemoryUserspaceNetwork(), pathMTU: Int? = nil) {
+    init(
+        network: InMemoryUserspaceNetwork = InMemoryUserspaceNetwork(),
+        pathMTU: Int? = nil,
+        profileEngine: (any ProfileEngine)? = nil,
+        ancestry: InMemoryProcessAncestryReader = InMemoryProcessAncestryReader()
+    ) {
         engine = InMemoryUserspaceNetworkEngine(network: network)
         session = TransparentProxySession(
             starter: TransparentProxyStarter(
@@ -58,12 +63,12 @@ struct TransparentProxyTestEnvironment {
                 endpointResolution: ResolveTunnelEndpointsUseCase(
                     resolver: FixedEndpointResolver(address: Self.endpointAddress)
                 ),
-                pathMTU: FixedNetworkPathMTU(pathMTU)
+                pathMTU: FixedNetworkPathMTU(pathMTU), profileEngine: profileEngine
             ),
             router: ProxiedFlowRouter(
                 sourceResolver: SourceApplicationResolver(
                     reader: InMemoryCodeIdentityReader(identities: Self.identities),
-                    ancestry: InMemoryProcessAncestryReader()),
+                    ancestry: ancestry),
                 attribution: SuspiciousAttributionMonitor(log: attributionLog),
                 environment: RelayEnvironment(
                     targetQueue: DispatchQueue(label: "TransparentProxyTests"),

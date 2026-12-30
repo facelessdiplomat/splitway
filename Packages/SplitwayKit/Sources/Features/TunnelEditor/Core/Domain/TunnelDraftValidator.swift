@@ -3,6 +3,9 @@ import TunnelLibrary
 
 enum TunnelDraftValidator {
     static func validate(_ draft: TunnelDraft) -> TunnelDraftValidation {
+        if let profile = draft.textProfile {
+            return .validating(name: draft.name, profile: profile)
+        }
         var reader = DraftFieldReader()
         let name = validatedName(draft.name, reader: &reader)
         let interface = interfaceConfiguration(draft.interface, reader: &reader)
@@ -15,10 +18,11 @@ enum TunnelDraftValidator {
             } else {
                 nil
             }
-        return TunnelDraftValidation(name: name, configuration: configuration, problems: reader.problems)
+        return TunnelDraftValidation(
+            name: name, profile: configuration.map(TunnelProfile.wireGuard), problems: reader.problems)
     }
 
-    private static func validatedName(_ text: String, reader: inout DraftFieldReader) -> TunnelName? {
+    static func validatedName(_ text: String, reader: inout DraftFieldReader) -> TunnelName? {
         do {
             return try TunnelName(text)
         } catch {

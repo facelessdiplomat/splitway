@@ -16,16 +16,11 @@ struct PeerStatisticsSection: View {
             }
             if let activity = peer.activity {
                 KeyValueRow(Text("Latest handshake", bundle: .module), value: activity.latestHandshake.text)
-                KeyValueRow(Text("Received", bundle: .module), value: Self.byteCount(activity.receivedByteCount))
-                KeyValueRow(Text("Sent", bundle: .module), value: Self.byteCount(activity.transmittedByteCount))
+                TrafficRows(received: activity.receivedByteCount, sent: activity.transmittedByteCount)
             }
         } header: {
             Text("Peer", bundle: .module)
                 .foregroundStyle(.supportingText)
         }
-    }
-
-    private static func byteCount(_ count: UInt64) -> Text {
-        Text(Int64(clamping: count), format: .byteCount(style: .file))
     }
 }

@@ -4,6 +4,7 @@ import TunnelEngine
 
 public actor PacketTunnelSession {
     private let engine: any WireGuardDeviceEngine
+    private let profileEngine: (any ProfileEngine)?
     private let interfaceLocator: any TunnelInterfaceLocator
     private let endpointResolution: ResolveTunnelEndpointsUseCase
     private let pathMonitor: any NetworkPathMonitor
@@ -19,9 +20,11 @@ public actor PacketTunnelSession {
         interfaceLocator: any TunnelInterfaceLocator,
         endpointResolver: any EndpointResolver,
         pathMonitor: any NetworkPathMonitor,
-        routingPlanner: PlanTunnelRoutingUseCase
+        routingPlanner: PlanTunnelRoutingUseCase,
+        profileEngine: (any ProfileEngine)? = nil
     ) {
         self.engine = engine
+        self.profileEngine = profileEngine
         self.interfaceLocator = interfaceLocator
         endpointResolution = ResolveTunnelEndpointsUseCase(resolver: endpointResolver)
         self.pathMonitor = pathMonitor
@@ -33,21 +36,56 @@ public actor PacketTunnelSession {
     }
 
     public func prepareStart(
+        profile: TunnelProfile,
+        routedBy policy: RoutingPolicy
+    ) async throws(PacketTunnelError) -> PreparedTunnelStart {
+        if case .wireGuard(let configuration) = profile {
+            return try await prepareStart(configuration: configuration, routedBy: policy)
+        }
+        guard policy.mode.kind == .allTraffic else {
+            throw .invalidNetworkPlan(.routingModeNotSupported(policy.mode.kind))
+        }
+        guard let profileEngine else { throw .configurationUnavailable }
+        try throwIfStopRequested()
+        let connection: any PreparedProfile
+        do {
+            connection = try await profileEngine.prepare(profile)
+        } catch {
+            throw .engineFailed(error)
+        }
+        try throwIfStopRequested()
+        let plan = try TunnelNetworkPlanner.plan(for: connection.interface)
+        let routing = TunnelRouting(mode: .allTraffic, networkPlan: plan, translation: nil)
+        return PreparedTunnelStart(routing: routing, connection: .profile(connection))
+    }
+
+    public func prepareStart(
         configuration: TunnelConfiguration,
         routedBy policy: RoutingPolicy
     ) async throws(PacketTunnelError) -> PreparedTunnelStart {
         let routing = try await routingPlanner.execute(configuration: configuration, policy: policy)
         let endpoints = try await resolvedEndpoints(of: configuration)
         try throwIfStopRequested()
-        return PreparedTunnelStart(routing: routing, configuration: configuration, endpoints: endpoints)
+        return PreparedTunnelStart(routing: routing, connection: .wireGuard(configuration, endpoints))
     }
 
     public func completeStart(_ preparedStart: PreparedTunnelStart) throws(PacketTunnelError) {
         try throwIfStopRequested()
         guard let descriptor = interfaceLocator.tunnelFileDescriptor() else { throw .tunnelInterfaceUnavailable }
-        let uapi = UAPIConfigurationEncoder.encode(
-            preparedStart.configuration, resolvedEndpoints: preparedStart.endpoints)
-        let startedDevice = try startedDevice(on: descriptor, configuration: uapi)
+        let startedDevice: any RunningTunnelInterfaceDevice
+        switch preparedStart.connection {
+        case .wireGuard(let configuration, let endpoints):
+            let uapi = UAPIConfigurationEncoder.encode(configuration, resolvedEndpoints: endpoints)
+            startedDevice = try self.startedDevice(on: descriptor, configuration: uapi)
+            self.configuration = configuration
+        case .profile(let connection):
+            do {
+                startedDevice = try connection.startDevice(tunnelFileDescriptor: descriptor)
+            } catch {
+                throw .engineFailed(error)
+            }
+            configuration = nil
+        }
         do {
             try route(preparedStart.routing, through: startedDevice)
         } catch {
@@ -55,14 +93,16 @@ public actor PacketTunnelSession {
             throw error
         }
         device = startedDevice
-        configuration = preparedStart.configuration
         routing = preparedStart.routing
-        observePathChanges()
+        if configuration != nil { observePathChanges() }
     }
 
     public func routingChange(to policy: RoutingPolicy) async throws(PacketTunnelError) -> TunnelRoutingChange {
-        guard let configuration, let current = routing, device != nil else { throw .notRunning }
+        guard let current = routing, device != nil else { throw .notRunning }
         guard policy.mode.kind == current.mode else { throw .routingModeChangeNeedsRestart }
+        guard let configuration else {
+            return TunnelRoutingChange(routing: current, changedNetworkPlan: nil)
+        }
         let changed = try await routingPlanner.execute(configuration: configuration, policy: policy)
         return TunnelRoutingChange(
             routing: changed,

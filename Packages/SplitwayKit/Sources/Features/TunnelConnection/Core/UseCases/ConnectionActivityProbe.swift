@@ -12,12 +12,17 @@ public struct ConnectionActivityProbe: TunnelActivityProbe {
     public func isActive(_ tunnel: TunnelIdentifier) async -> Bool {
         let installedTunnel = await controller.installedTunnel()
         let status = await controller.currentStatus()
-        return installedTunnel == tunnel && status.isActive
+        if installedTunnel == tunnel && status.isActive { return true }
+        return await coordinator.applications?.contains(tunnel) ?? false
     }
 
     public func stop(_ tunnel: TunnelIdentifier) async throws(TunnelActivityError) {
         guard await isActive(tunnel) else { return }
-        await coordinator.deactivate()
+        do {
+            try await coordinator.deactivate(tunnel)
+        } catch {
+            throw .stopFailed
+        }
         guard await !isActive(tunnel) else { throw .stopFailed }
     }
 }

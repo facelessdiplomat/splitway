@@ -21,6 +21,8 @@
 
 ## Принцип работы
 
+На macOS файлы, ZIP и буфер обмена также принимают OpenVPN и Outline. Если для OpenVPN нужны учётные данные, подтверждение ждёт ввода логина и пароля. Подробности в [профилях VPN](TunnelProfiles.md).
+
 ```mermaid
 flowchart LR
   QR[QRCodeDecoder] -->|тексты| Payload[ImportPayload]
