@@ -36,7 +36,7 @@ flowchart LR
 - `UpdatesModel` (Presentation) следит за состоянием порта. Команда в меню приложения и кнопка в настройках недоступны, пока Sparkle занят проверкой.
 - `SparkleApplicationUpdater` (Infrastructure) создаёт `SPUStandardUpdaterController` при запуске приложения и наблюдает за `automaticallyChecksForUpdates` и `canCheckForUpdates` через KVO-издатели Combine.
 - Точка сборки создаёт модель, только если в `Info.plist` `SplitwayStartsUpdater = YES`. Это `SPLITWAY_STARTS_UPDATER` из `project.yml`: `YES` в Release и `NO` в Debug. Сборки разработки, в том числе в тестовой ВМ, Sparkle не запускают и вопросов не задают.
-- Лента — `appcast.xml` в каждом релизе GitHub, её пишет `Scripts/release.sh` (`Scripts/lib/appcast.sh`): номер сборки, версия, минимальная macOS, заметки из `docs/releases/<версия>.md` в Markdown на английском и русском, образ с подписью EdDSA. Скрипт подписывает и проверяет ленту ключом из связки ключей (account `splitway`).
+- Лента — `appcast.xml` в каждом релизе GitHub, её пишет `Scripts/release.sh` (`Scripts/lib/appcast.sh`): номер сборки, версия, минимальная macOS, заметки из `docs/releases/<версия>.md` в Markdown на английском и русском, образ с подписью EdDSA. Скрипт подписывает и проверяет ленту ключом из связки ключей (с версии 1.2 используется запись `splitway-1.2`).
 - После установки новая версия при запуске запрашивает замену системного расширения ([SystemExtension](SystemExtension.md)), и система ставит его с унаследованным одобрением.
 
 ## Публичный API
@@ -68,7 +68,7 @@ flowchart LR
 
 - Версии 1.0 и 1.0.1 Sparkle не содержат: на 1.1 пользователь переходит вручную.
 - После обновления Sparkle (новая версия `sign_update`) первая подпись спросит доступ к ключу в связке ключей: владелец разрешает один раз, иначе скрипт выпуска ждёт ответа.
-- Ключ подписи нельзя восстановить: резервная копия у владельца с 2026-11-03 (`generate_keys --account splitway -x <файл>`, [шаги владельца](../05-tasks/release-steps.md)).
+- Храните [резервную копию ключа подписи](../05-tasks/release-steps.md#7-ключ-подписи-обновлений) отдельно. С версии 1.2 нужен ключ `splitway-1.2`.
 - Если открыто знакомство с приложением, замену расширения после обновления запросит мастер, а не запуск: так устроено `activateSystemExtensionOnLaunch` ([Onboarding](Onboarding.md)).
 - Обновление при подключённом туннеле не проверялось: расширение перезапускается, и туннель переподключается заново ([отложенные проверки](../05-tasks/deferred-checks.md)).
 
