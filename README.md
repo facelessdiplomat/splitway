@@ -1,61 +1,86 @@
-<p align="center"><img src="Site/images/icon-256.png" width="128" height="128" alt="Splitway icon"></p>
+<p align="center"><img src="Site/images/icon-256.png" width="96" height="96" alt="Splitway icon"></p>
 
 <h1 align="center">Splitway</h1>
 
-<p align="center"><strong>VPN only for the apps that need it.</strong><br>
-A free, open-source VPN client for Mac with per-app split tunneling.</p>
-
 <p align="center">
-<a href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg">Download for Mac</a> ·
-<a href="https://facelessdiplomat.github.io/splitway/">Website</a> ·
-<a href="README.ru.md">Русский</a>
+  <strong>A different VPN for each app on Mac</strong><br>
+  Use WireGuard® for your Mac, OpenVPN for Firefox and Outline for Telegram at the same time.
 </p>
 
-<p align="center"><img src="Site/images/main-en.png" width="720" alt="The Splitway window with a tunnel that routes only Safari and Terminal"></p>
+<p align="center">
+  <a href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg"><strong>Download for Mac</strong></a> ·
+  <a href="https://github.com/facelessdiplomat/splitway/releases/tag/v1.2">What’s new in 1.2</a> ·
+  <a href="https://facelessdiplomat.github.io/splitway/">Website</a> ·
+  <a href="README.ru.md">Русский</a>
+</p>
 
-## What it does
+<p align="center">
+  <img src="Site/images/main-en.png" width="860" alt="Splitway with three active VPNs. Stockholm is the primary VPN, Firefox uses Prague and Telegram uses Amsterdam."><br>
+  <em>Three active profiles in a Splitway demo, with the Firefox profile selected.</em>
+</p>
 
-Splitway 1.2 for Mac supports WireGuard®, OpenVPN and Outline. Run a primary VPN alongside separate VPNs for individual apps. Version 1.1 supports one active WireGuard profile at a time.
+## Three VPNs on one Mac
 
-- **App selection.** Pick apps and command-line tools. A child process uses its own rule first, then the rule for its nearest selected parent.
-- **DNS follows the app.** Each profile has its own DNS settings and answer cache.
-- **Block on failure.** By default, an unavailable app tunnel blocks new connections covered by its routes. You can change this per profile.
-- **All traffic when you need it.** WireGuard profiles can also exclude private networks.
-- **Your keys stay yours.** No accounts, no analytics, no developer servers. Keys live in the Keychain.
-- Menu bar, launch at login, Shortcuts and Siri, English and Russian.
+Splitway is a free, open-source VPN client with per-app split tunneling. Run a primary VPN alongside separate VPNs for individual apps. Use profiles from your VPN providers or your own servers.
+
+| Traffic | Profile | Protocol | VPN role |
+| --- | --- | --- | --- |
+| Other apps | Stockholm | WireGuard | Primary VPN |
+| Firefox | Prague | OpenVPN | Selected apps |
+| Telegram | Amsterdam | Outline | Selected apps |
+
+App rules take priority. When you switch the primary VPN, Firefox and Telegram keep their own connections. Turn the primary VPN off and other apps use your Mac’s usual routes.
+
+<details>
+<summary>View the Telegram profile in dark mode</summary>
+
+<p align="center">
+  <img src="Site/images/apps-en.png" width="860" alt="Splitway in dark mode. Telegram uses Outline in Amsterdam while Stockholm and Prague remain connected.">
+</p>
+</details>
 
 ## Install
 
-1. Download the latest [Splitway.dmg](https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg). Releases are signed with Developer ID and notarized by Apple.
-2. Drag Splitway to Applications — the network extension starts only from there.
-3. On first launch, allow the extension in System Settings › General › Login Items & Extensions › Network Extensions.
-4. Import a tunnel, allow the VPN configuration when macOS asks, and connect.
+**macOS 26 or later · Apple silicon or Intel.** Releases are signed with Developer ID and notarized by Apple.
 
-Requires macOS 26 or later on Apple silicon or Intel.
+> **Upgrading from 1.1?** The signing keys changed. [Install 1.2 manually over your existing copy](https://facelessdiplomat.github.io/splitway/en/support.html#upgrade). The **Uninstall Splitway…** option in Settings deletes profiles and keys.
 
-## Mac profiles
+1. Download and open [Splitway.dmg](https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg). Drag Splitway to Applications. The network extension starts only from there.
+2. Open Splitway and allow the extension in System Settings › General › Login Items & Extensions › Network Extensions.
+3. Choose **Import from file** or **Paste from clipboard**. When macOS asks for permission to add a VPN configuration, allow it.
 
-OpenVPN, Outline and simultaneous profiles require version 1.2 and its updated network extension.
+### Set up the three profiles
 
-- **WireGuard** uses existing `.conf` files.
-- **OpenVPN** accepts self-contained `.ovpn` TUN profiles with an inline CA, one of `tls-auth`, `tls-crypt` or `tls-crypt-v2`, and modern AEAD ciphers. Supply credentials at import if requested. Only the first remote is used. The server certificate must include a matching subject alternative name.
-- **Outline** accepts a static `ss://` key from the clipboard or a `.ss` file. Dynamic keys and plugins are unsupported. Each TCP or UDP flow connects on demand, so the connected status alone does not validate the key.
+1. Edit **Stockholm**, set **VPN role** to **Primary VPN**, save and connect. WireGuard only routes traffic covered by `AllowedIPs`. For a full tunnel, use a profile with default routes. You can exclude private networks.
+2. In **Prague**, select **Selected apps**. Click **Choose Apps…**, add Firefox, save and connect.
+3. Repeat for **Amsterdam** with Telegram. Check all three connections in the menu bar.
 
-Use the editor to select apps. Splitway controls routing and uses the DNS servers pushed by OpenVPN. Without usable pushed DNS, and for Outline, it sends DNS through the tunnel to `1.1.1.1`. Exports can contain passwords and private keys. iPhone and iPad builds still use WireGuard only.
+Each app can belong to one active app profile. If a rule conflicts, remove the app from the other profile or disconnect that profile. Changes apply to new connections. Reopen the app if it keeps using the old route.
 
-### Using several VPNs at once
+## Supported profiles
 
-1. Set the first profile to **Primary VPN** in the editor and connect it.
-2. In another profile, choose **Selected apps**, add your browser, save and connect. You can connect a third profile for your messaging app.
-3. Check the active profiles in the menu bar. Switching the primary VPN leaves app profiles running. Without a primary VPN, unassigned apps use their regular connection.
+OpenVPN, Outline and simultaneous connections require Splitway 1.2 or later and its updated network extension on Mac. The personal builds for iPhone and iPad support WireGuard only.
 
-An app can belong to one active app profile at a time. WireGuard still respects `AllowedIPs`. See the [routing rules and test plan](docs/features/ConcurrentProfiles.md) in Russian.
+- **WireGuard** accepts `.conf` files and keeps your existing profiles.
+- **OpenVPN** accepts self-contained `.ovpn` TUN profiles with AEAD ciphers, an embedded CA certificate and one of `tls-auth`, `tls-crypt` or `tls-crypt-v2`. Enter credentials during import if prompted. Splitway uses the first server and checks its name or IP against the certificate’s subject alternative names. External files, scripts and TAP are unsupported.
+- **Outline** accepts a static `ss://` key from the clipboard or a `.ss` file. Dynamic keys and plugins are unsupported. TCP and UDP connections open on demand. To verify the key, open a site through the profile.
+
+**Keep exported files private.** They can contain passwords and private keys.
+
+## Routing and privacy
+
+- **Apps and command-line tools.** A child process uses its own rule first, then the rule of its nearest selected parent.
+- **DNS per profile.** Each profile has its own settings and DNS cache. Splitway controls routing and uses the DNS servers supplied by OpenVPN. If none are usable, it sends DNS requests through the tunnel to `1.1.1.1`. Outline also uses `1.1.1.1` through the tunnel.
+- **Block on failure.** If an app tunnel stops responding, Splitway blocks new connections covered by its routes by default. You can change this per profile.
+- **Local storage.** Keys stay in Keychain. Splitway has no accounts, analytics or developer-operated VPN servers.
+
+Splitway supports the menu bar, launch at login, Shortcuts and Siri. The interface is available in English and Russian.
 
 ## How it works
 
 A transparent proxy (`NETransparentProxyProvider`) picks a profile for each TCP or UDP flow by its source app. Each app profile uses a separate gVisor network stack. macOS routes the remaining flows, including traffic covered by the primary VPN’s packet tunnel.
 
-The app is Swift 6 with SwiftUI; the engine is Go behind a small C API. The design documents are in Russian: start with [docs/02-architecture.md](docs/02-architecture.md), and see the full list in [README.ru.md](README.ru.md#документация).
+The app uses Swift 6 and SwiftUI. The engine is written in Go and exposes a small C API. The technical documentation is in Russian. See the [architecture](docs/02-architecture.md), [profile formats](docs/features/TunnelProfiles.md), [routing rules and test plan](docs/features/ConcurrentProfiles.md) or the [full documentation index](README.ru.md#документация).
 
 ## Build from source
 
@@ -69,7 +94,9 @@ Scripts/bootstrap.sh
 Scripts/check.sh
 ```
 
-`bootstrap.sh` installs the git hooks, builds `TunnelCore.xcframework` and generates `Splitway.xcodeproj`; `check.sh` runs the linters, Go and Swift tests, the macOS build and, when Xcode has an iPhone simulator, the iOS build with its integration tests. To run your own signed build, set your team and bundle ID prefix (`DEVELOPMENT_TEAM`, `SPLITWAY_BUNDLE_ID_PREFIX`) in `project.yml`: a network system extension needs a signing identity with the Network Extension and System Extension capabilities, and it activates only from `/Applications`.
+`bootstrap.sh` installs the Git hooks, builds `TunnelCore.xcframework` and generates `Splitway.xcodeproj`. `check.sh` runs the linters, Go and Swift tests and the macOS build. If Xcode has an iPhone simulator, it also builds the iOS app and runs its integration tests.
+
+For your own signed build, set your team and bundle ID prefix (`DEVELOPMENT_TEAM`, `SPLITWAY_BUNDLE_ID_PREFIX`) in `project.yml`. The network system extension needs a signing identity with the Network Extension and System Extension capabilities. It activates only from `/Applications`.
 
 ## Build for your iPhone
 
