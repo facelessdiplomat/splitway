@@ -14,7 +14,7 @@ usage() {
     printf '  <version>  marketing version, for example 1.0 or 1.0.1\n' >&2
     printf '  --publish  publish the GitHub release v<version>: Splitway.dmg, appcast.xml, docs/releases/<version>.md\n' >&2
     printf 'Notarization uses the keychain profile named by SPLITWAY_NOTARY_PROFILE (splitway-notary by default).\n' >&2
-    printf 'Updates are signed with the Sparkle key of SPLITWAY_UPDATE_KEY_ACCOUNT (splitway by default).\n' >&2
+    printf 'Updates are signed with the Sparkle key of SPLITWAY_UPDATE_KEY_ACCOUNT (splitway-1.2 by default).\n' >&2
     exit 64
 }
 
@@ -51,7 +51,7 @@ checksum_file="$output_directory/Splitway.dmg.sha256"
 release_tag="v$version"
 release_commit="$(git rev-parse HEAD)"
 release_notes="$repository_root/docs/releases/$version.md"
-update_key_account="${SPLITWAY_UPDATE_KEY_ACCOUNT:-splitway}"
+update_key_account="${SPLITWAY_UPDATE_KEY_ACCOUNT:-splitway-1.2}"
 update_feed_url="$(awk '/SPLITWAY_UPDATE_FEED_URL:/ { print $2; exit }' project.yml)"
 repository_url="${update_feed_url%/releases/latest/download/appcast.xml}"
 minimum_system_version="$(awk '/macOS: / { gsub(/"/, "", $2); print $2 ".0"; exit }' project.yml)"
@@ -152,6 +152,12 @@ write_export_options "$output_directory/ExportOptions.plist"
 xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$output_directory/ExportOptions.plist" \
     -exportPath "$export_directory" -allowProvisioningUpdates -quiet
 require_system_extension_entitlements "$application"
+embedded_update_key="$(plutil -extract SUPublicEDKey raw -o - "$application/Contents/Info.plist")"
+signer_update_key="$("$sparkle_tools/generate_keys" --account "$update_key_account" -p)"
+if ! matches_update_public_key "$embedded_update_key" "$signer_update_key"; then
+    printf 'The Sparkle signing account does not match the exported application\n' >&2
+    exit 1
+fi
 for extension in "$application"/Contents/Library/SystemExtensions/*.systemextension; do
     require_system_extension_entitlements "$extension"
 done
