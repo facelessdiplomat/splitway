@@ -12,3 +12,10 @@ find_wireguard_secrets() {
 is_fixture_path() {
     [[ "$1" == Scripts/LintFixtures/* || "$1" == */Fixtures/* ]]
 }
+
+is_tunnel_configuration() {
+    case "$1" in
+        *.[cC][oO][nN][fF]|*.[oO][vV][pP][nN]|*.[sS][sS]) return 0 ;;
+        *) return 1 ;;
+    esac
+}
