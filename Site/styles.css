@@ -42,6 +42,7 @@
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 84px;
 }
 
 body {
@@ -164,6 +165,7 @@ a:hover {
   height: 100%;
   pointer-events: none;
   opacity: 0.55;
+  mask-image: linear-gradient(to right, transparent 42%, black 65%);
 }
 
 .hero-text {
@@ -191,6 +193,8 @@ h3 {
 .hero h1 {
   font-size: clamp(38px, 5.6vw, 60px);
   margin: 0 0 18px;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
 }
 
 .lead {
@@ -331,7 +335,7 @@ h3 {
 
 .sheet {
   border-radius: 20px;
-  max-width: 440px;
+  max-width: min(100%, 440px);
   justify-self: center;
 }
 
@@ -372,27 +376,139 @@ h3 {
   font-size: 16px;
 }
 
-.diagram {
+.routing-example {
+  position: relative;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
-  padding: 24px;
+  box-shadow: var(--shadow);
+  padding: clamp(16px, 2.5vw, 30px);
 }
 
-.diagram svg {
-  width: 100%;
-  height: auto;
+.routing-example figcaption {
+  font-size: 18px;
+  font-weight: 650;
+}
+
+.primary-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.primary-control input {
+  appearance: none;
+  background: var(--text-muted);
+  padding: 3px;
+  border-radius: 24px;
+  width: 42px;
+  margin: 0;
+  cursor: pointer;
+}
+
+.primary-control input::before {
+  content: "";
+  display: block;
+  width: 19px;
+  height: 19px;
+  background: white;
+  border-radius: 50%;
+}
+
+.primary-control input:checked {
+  background: var(--accent);
+}
+
+.primary-control input:checked::before {
+  margin-left: auto;
+}
+
+.routes {
+  list-style: none;
+  flex-basis: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.route {
+  display: grid;
+  grid-template-columns: auto auto minmax(22px, 1fr) minmax(110px, 27%);
+  gap: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  align-items: center;
+  padding: 19px 0;
+  border-top: 1px solid var(--border);
+}
+
+.route:last-child {
+  padding-bottom: 0;
+}
+
+.route svg {
+  width: 42px;
+  height: 42px;
+  color: var(--accent);
+  padding: 9px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+}
+
+.route-line {
+  height: 2px;
+  background: var(--accent);
+  position: relative;
+}
+
+.route-line::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: -3px;
+  height: 8px;
+  width: 8px;
+  border: solid var(--accent);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+
+.route small {
+  display: block;
+  color: var(--text-muted);
+  font-weight: 400;
+  font-size: 14px;
+}
+
+.direct-route,
+.primary-control:has(input:not(:checked)) ~ .routes .route:last-child .vpn-route {
+  display: none;
+}
+
+.primary-control:has(input:not(:checked)) ~ .routes .direct-route {
   display: block;
 }
 
-.diagram text {
-  font-family: inherit;
-  font-size: 14px;
-  fill: var(--text);
+.primary-control:has(input:not(:checked)) ~ .routes .route:last-child .route-line {
+  --accent: var(--text-muted);
+  background: none;
+  border-top: 2px dotted var(--accent);
 }
 
-.diagram .muted {
-  fill: var(--text-muted);
+.upgrade {
+  background: var(--surface);
+  border-left: 4px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  padding: 16px 20px;
+  margin: -16px 0 24px;
+  font-size: 16px;
 }
 
 .install {
@@ -534,6 +650,7 @@ h3 {
 .document {
   max-width: 760px;
   padding: 56px 0 72px;
+  overflow-wrap: anywhere;
 }
 
 .document h1 {
@@ -575,6 +692,10 @@ h3 {
 }
 
 @media (max-width: 860px) {
+  .hero-routes {
+    mask-image: linear-gradient(to bottom, transparent 54%, black 76%);
+  }
+
   .hero {
     padding: 48px 0 40px;
   }
@@ -595,6 +716,52 @@ h3 {
 
   .features {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 540px) {
+  .hero .button {
+    padding-inline: 14px;
+    font-size: 15px;
+    gap: 6px;
+  }
+
+  .site-header .container, .site-nav {
+    gap: 10px;
+  }
+
+  .site-nav a[aria-current] {
+    display: none;
+  }
+
+  .site-nav {
+    font-size: 14px;
+  }
+
+  .site-nav a {
+    overflow-wrap: anywhere;
+  }
+
+  .route {
+    grid-template-columns: auto auto minmax(18px, 1fr) 94px;
+    font-size: 14px;
+    gap: 8px;
+  }
+
+  .route svg {
+    width: 32px;
+    height: 32px;
+    padding: 6px;
+    border-radius: 9px;
+  }
+
+  .route small {
+    font-size: 12px;
+  }
+
+  .primary-control {
+    width: 100%;
+    justify-content: space-between;
   }
 }
 
