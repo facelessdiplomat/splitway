@@ -10,14 +10,18 @@ struct TunnelListEmptyStateView: View {
             systemImage: "network",
             message: importHint
         ) {
-            TunnelAdditionButtons(addition: addition)
-                .buttonStyle(.bordered)
+            #if os(macOS)
+                EmptyView()
+            #else
+                TunnelAdditionButtons(addition: addition)
+                    .buttonStyle(.bordered)
+            #endif
         }
     }
 
     private var importHint: Text {
         #if os(macOS)
-            Text("Import a WireGuard or OpenVPN profile, or paste an Outline access key.", bundle: .module)
+            Text("You can also drop .conf, .ovpn, .ss or .zip files here.", bundle: .module)
         #else
             Text("Import a WireGuard configuration to get started.", bundle: .module)
         #endif

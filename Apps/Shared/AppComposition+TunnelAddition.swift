@@ -5,12 +5,20 @@ extension AppComposition {
         #if os(iOS)
             [.importFromFile, .scanQRCode, .pasteFromClipboard, .createFromScratch]
         #else
-            [.importFromFile, .pasteFromClipboard, .createFromScratch]
+            TunnelAdditionMethod.macOSMethods
         #endif
     }
 
     func add(_ method: TunnelAdditionMethod) {
         switch method {
+        #if os(macOS)
+            case .importWireGuard:
+                tunnelImport.pickFiles(for: .wireGuard)
+            case .importOpenVPN:
+                tunnelImport.pickFiles(for: .openVPN)
+            case .pasteOutlineKey:
+                Task.immediate { await tunnelImport.pasteOutlineKey() }
+        #endif
         case .importFromFile:
             tunnelImport.pickFiles()
         case .pasteFromClipboard:

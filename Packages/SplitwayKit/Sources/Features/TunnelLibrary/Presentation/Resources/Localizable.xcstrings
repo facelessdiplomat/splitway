@@ -11,6 +11,16 @@
         }
       }
     },
+    "Add a VPN Profile" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Добавить профиль VPN"
+          }
+        }
+      }
+    },
     "Add tunnel" : {
       "localizations" : {
         "ru" : {
@@ -47,6 +57,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отменить"
+          }
+        }
+      }
+    },
+    "Choose a .conf file" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать файл .conf"
+          }
+        }
+      }
+    },
+    "Choose an .ovpn file" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Выбрать файл .ovpn"
           }
         }
       }
@@ -167,6 +197,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Создать с нуля"
+          }
+        }
+      }
+    },
+    "Create WireGuard Manually…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Создать WireGuard вручную…"
           }
         }
       }
@@ -321,12 +361,12 @@
         }
       }
     },
-    "Import a WireGuard or OpenVPN profile, or paste an Outline access key." : {
+    "Import File or ZIP Archive…" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Импортируйте конфигурацию WireGuard или OpenVPN либо вставьте ключ доступа Outline."
+            "value" : "Импорт из файла или ZIP-архива…"
           }
         }
       }
@@ -407,6 +447,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Открыть Настройки"
+          }
+        }
+      }
+    },
+    "OpenVPN — Import .ovpn…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OpenVPN — выбрать файл .ovpn…"
+          }
+        }
+      }
+    },
+    "Outline — Paste ss:// Key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Outline — вставить ключ ss://"
+          }
+        }
+      }
+    },
+    "Paste a static ss:// access key" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вставить статический ключ ss://"
           }
         }
       }
@@ -747,6 +817,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Приложения без назначения"
+          }
+        }
+      }
+    },
+    "WireGuard — Import .conf…" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "WireGuard — выбрать файл .conf…"
+          }
+        }
+      }
+    },
+    "You can also drop .conf, .ovpn, .ss or .zip files here." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сюда можно перетащить файлы .conf, .ovpn, .ss и .zip."
           }
         }
       }

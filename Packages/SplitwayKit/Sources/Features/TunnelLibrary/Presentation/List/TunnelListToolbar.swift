@@ -16,15 +16,19 @@ struct TunnelListToolbar: ToolbarContent {
         #endif
         if !addition.methods.isEmpty {
             ToolbarItem(placement: .primaryAction) {
-                Menu {
-                    TunnelAdditionButtons(addition: addition)
-                } label: {
-                    Label {
-                        Text("Add tunnel", bundle: .module)
-                    } icon: {
-                        Image(systemName: "plus")
+                #if os(macOS)
+                    AddProfileButton(addition: addition)
+                #else
+                    Menu {
+                        TunnelAdditionButtons(addition: addition)
+                    } label: {
+                        Label {
+                            Text("Add tunnel", bundle: .module)
+                        } icon: {
+                            Image(systemName: "plus")
+                        }
                     }
-                }
+                #endif
             }
         }
         ToolbarItem(placement: .secondaryAction) {
