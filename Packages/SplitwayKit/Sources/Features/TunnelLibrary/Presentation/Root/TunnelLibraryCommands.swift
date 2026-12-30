@@ -14,6 +14,11 @@ public struct TunnelLibraryCommands: Commands {
     public var body: some Commands {
         CommandGroup(replacing: .newItem) {
             ForEach(addition.methods, id: \.self) { method in
+                #if os(macOS)
+                    if method == .importFromFile && addition.methods.contains(where: \.isProfileShortcut) {
+                        Divider()
+                    }
+                #endif
                 Button {
                     addition.add(method)
                 } label: {

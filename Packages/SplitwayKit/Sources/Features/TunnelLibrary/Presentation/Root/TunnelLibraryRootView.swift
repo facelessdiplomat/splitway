@@ -1,3 +1,4 @@
+import DesignSystemPresentation
 import SwiftUI
 import TunnelLibrary
 
@@ -105,12 +106,28 @@ public struct TunnelLibraryRootView: View {
                 }
             }
         } else {
-            ContentUnavailableView {
-                Label {
-                    Text("Select a tunnel", bundle: .module)
-                } icon: {
-                    Image(systemName: "network")
+            #if os(macOS)
+                if model.isEmpty && !addition.methods.isEmpty {
+                    OverflowScrollView {
+                        ProfilePicker(addition: addition)
+                            .frame(maxWidth: 400)
+                            .frame(maxWidth: .infinity)
+                    }
+                } else {
+                    selectionPrompt
                 }
+            #else
+                selectionPrompt
+            #endif
+        }
+    }
+
+    private var selectionPrompt: some View {
+        ContentUnavailableView {
+            Label {
+                Text("Select a tunnel", bundle: .module)
+            } icon: {
+                Image(systemName: "network")
             }
         }
     }

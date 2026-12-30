@@ -1,21 +1,19 @@
 import SwiftUI
-import TunnelConfigurationPresentation
-import UniformTypeIdentifiers
+import TunnelImport
 
 struct TunnelImportPresenter: ViewModifier {
-    private static let importableTypes = ImportableFileTypes.types()
-
     @Bindable var model: TunnelImportModel
 
     func body(content: Content) -> some View {
+        let format = model.pickerFormat
         content
             .fileImporter(
                 isPresented: $model.isPickingFiles,
-                allowedContentTypes: Self.importableTypes,
+                allowedContentTypes: ImportableFileTypes.allowedTypes(for: format),
                 allowsMultipleSelection: true
             ) { result in
                 guard case .success(let files) = result else { return }
-                Task.immediate { await model.importFiles(files) }
+                Task.immediate { await model.importFiles(files, format: format) }
             }
             .sheet(item: $model.preview) { preview in
                 NavigationStack {

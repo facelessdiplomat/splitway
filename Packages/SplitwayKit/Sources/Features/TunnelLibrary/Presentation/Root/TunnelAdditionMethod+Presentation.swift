@@ -23,6 +23,9 @@ extension TunnelAdditionMethod {
         case .pasteFromClipboard: KeyboardShortcut("v", modifiers: [.command, .shift])
         case .createFromScratch: KeyboardShortcut("n")
         case .scanQRCode: nil
+        #if os(macOS)
+            case .importWireGuard, .importOpenVPN, .pasteOutlineKey: nil
+        #endif
         }
     }
 
@@ -34,17 +37,30 @@ extension TunnelAdditionMethod {
         #endif
     }
 
-    private var title: Text {
+    var title: Text {
         switch self {
-        case .importFromFile: Text("Import from file", bundle: .module)
+        #if os(macOS)
+            case .importWireGuard: Text("WireGuard — Import .conf…", bundle: .module)
+            case .importOpenVPN: Text("OpenVPN — Import .ovpn…", bundle: .module)
+            case .pasteOutlineKey: Text("Outline — Paste ss:// Key", bundle: .module)
+            case .importFromFile: Text("Import File or ZIP Archive…", bundle: .module)
+            case .createFromScratch: Text("Create WireGuard Manually…", bundle: .module)
+        #else
+            case .importFromFile: Text("Import from file", bundle: .module)
+            case .createFromScratch: Text("Create from scratch", bundle: .module)
+        #endif
         case .pasteFromClipboard: Text("Paste from clipboard", bundle: .module)
         case .scanQRCode: Text("Scan QR code", bundle: .module)
-        case .createFromScratch: Text("Create from scratch", bundle: .module)
         }
     }
 
-    private var systemImageName: String {
+    var systemImageName: String {
         switch self {
+        #if os(macOS)
+            case .importWireGuard: "shield.fill"
+            case .importOpenVPN: "lock.fill"
+            case .pasteOutlineKey: "key.fill"
+        #endif
         case .importFromFile: "doc.badge.plus"
         case .pasteFromClipboard: "doc.on.clipboard"
         case .scanQRCode: "qrcode.viewfinder"

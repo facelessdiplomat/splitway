@@ -4,7 +4,7 @@
 |---|---|
 | Статус | в работе: импорт из файлов, архивов, буфера, перетаскиванием, через «Открыть в…» и сканер QR (iOS) готовы; на iPhone 13 Pro туннель импортируется QR-кодом камерой, картинкой из «Фото», архивом Mac-версии по AirDrop и кнопкой «Вставить» (M9-11) |
 | Платформы | macOS; iOS — личная сборка (D-53), iPad не проверяется (D-55); сканер QR, системная кнопка вставки и удаление входящих копий — только iOS |
-| Задачи | M1-15, M1-16, M1-17, M3-04, M3-05, M3-11 (проверка обратного импорта), M7-01 (входящие копии), M9-03 (буфер обмена на iOS), M9-11 (QR, AirDrop и вставка на iOS), M9-13 (UI-тесты iOS) |
+| Задачи | M1-15, M1-16, M1-17, M3-04, M3-05, M3-11 (проверка обратного импорта), M7-01 (входящие копии), M9-03 (буфер обмена на iOS), M9-11 (QR, AirDrop и вставка на iOS), M9-13 (UI-тесты iOS), M10-07 (выбор протокола на Mac) |
 | Таргеты | `TunnelImport`, `TunnelImportInfrastructure`, `TunnelImportPresentation` |
 
 ## Назначение
@@ -21,7 +21,15 @@
 
 ## Принцип работы
 
-На macOS файлы, ZIP и буфер обмена также принимают OpenVPN и Outline. Если для OpenVPN нужны учётные данные, подтверждение ждёт ввода логина и пароля. Подробности в [профилях VPN](TunnelProfiles.md).
+На Mac панель «Добавить профиль VPN» и меню «Файл» предлагают три действия.
+
+| Протокол | Что происходит при выборе |
+|---|---|
+| WireGuard | Открывается выбор файлов `.conf`. |
+| OpenVPN | Открывается выбор файлов `.ovpn`. Если нужны учётные данные, в предпросмотре появляются поля логина и пароля. |
+| Outline | Splitway читает буфер обмена только после нажатия. Статический ключ `ss://` открывается в предпросмотре. Если ключа нет, он повреждён или ссылка начинается с `ssconf://`, появляется подсказка без содержимого буфера. |
+
+Фильтр `ImportFileFormat` относится только к текущей операции выбора файлов. Перед предпросмотром Splitway сверяет протокол с содержимым каждого файла. Если протокол другой, файл попадает в раздел «Не будут импортированы». Остальные файлы можно импортировать. Обычная вставка (⇧⌘V), общий импорт (⌘O), перетаскивание и открытие из Finder по-прежнему определяют формат автоматически. Это позволяет открыть файл Outline `.ss` и смешанный ZIP. [Требования к профилям](TunnelProfiles.md).
 
 ```mermaid
 flowchart LR
@@ -35,9 +43,9 @@ flowchart LR
 ```
 
 1. `ImportPayload` — `.text`, `.qrCode` или `.file(name:contents:)`. Файл считается архивом, если начинается с сигнатуры ZIP (`PK\3\4`, `PK\5\6`) или называется `*.zip`; иначе он декодируется как UTF-8.
-2. Из архива `ArchiveReader` достаёт только файлы конфигураций по правилам `ArchiveEntryPath`: расширение `.conf`; пропускаются `__MACOSX`, скрытые файлы и папки; разделители `/` и `\`. Действуют лимиты `ArchiveImportLimits.standard`: 100 конфигов и 10 МБ распакованных данных.
-3. Каждый текст разбирает `WgQuickConfigurationParser`.
-   - Имя берётся из имени файла через `TunnelName.derived(fromFileName:)`. Для текста и QR имена по умолчанию передаёт composition root в `ImportFallbackNames`: «Вставленный туннель» и «Отсканированный туннель» из `TunnelImportModel.fallbackNames`.
+2. Из архива `ArchiveReader` достаёт только файлы конфигураций по правилам `ArchiveEntryPath`: на Mac подходят `.conf`, `.ovpn` и `.ss`, на iOS только `.conf`; пропускаются `__MACOSX`, скрытые файлы и папки; разделители `/` и `\`. Действуют лимиты `ArchiveImportLimits.standard`: 100 конфигов и 10 МБ распакованных данных.
+3. `ExtractedConfiguration` хранит результат одного вызова `TunnelProfile.parse`. Фильтр формата и `ImportCandidateEvaluator` используют этот результат.
+   - Имя берётся из имени файла через `TunnelName.derived(fromFileName:)`. Для текста и QR имена по умолчанию передаёт composition root в `ImportFallbackNames`: «Туннель из буфера» и «Отсканированный туннель» из `TunnelImportModel.fallbackNames`.
    - Имя делается уникальным среди туннелей библиотеки и уже принятых кандидатов того же импорта.
    - `alreadyImportedAs` называет туннель библиотеки с точно такой же конфигурацией.
 4. Источники, из которых ничего не прочитано, попадают в `ImportSourceFailure`: не текст, архив отклонён (повреждён или вне лимитов), в архиве нет конфигов.
@@ -79,7 +87,7 @@ flowchart LR
 
 ## Публичный API
 
-`ImportPayload`, `ImportSource`, `ImportFallbackNames`, `ImportPreview`, `ImportPreviewCandidate`, `ImportSelection`, `ImportSourceFailure`, `ImportSourceFailureReason`, `ImportFileBatch`, `PrepareImportUseCase`, `ConfirmImportUseCase`; порты `ImportFileReader`, `ClipboardTextSource`, `CameraAccess` (`CameraAuthorization`); архивы — `ArchiveReader`, `ArchiveReadingError`, `ArchivedConfigurationFile`, `ArchiveEntryPath`, `ArchiveImportLimits`, `ZIPArchiveReader`; QR — `QRCodeDecoder`, `QRCodeDecodingError`, `VisionQRCodeDecoder`; адаптеры `SecurityScopedFileReader`, `ReceivedFileInbox`, `SystemClipboard`, `SystemCameraAccess`, `DroppedImportFile`, сборка `TunnelImportAssembly`; экраны — `TunnelImportModel`, `TunnelImportActions`, `TunnelImportAlert`, `ImportPreviewModel`, `ImportPreviewRow`, `ImportSummary`, `QRScannerModel`, `QRScannerState`, `QRPhotoProblem`, модификатор `tunnelImport(_:)`.
+`ImportPayload`, `ImportFileFormat`, `ImportSource`, `ImportFallbackNames`, `ImportPreview`, `ImportPreviewCandidate`, `ImportSelection`, `ImportSourceFailure`, `ImportSourceFailureReason`, `ImportFileBatch`, `PrepareImportUseCase`, `ConfirmImportUseCase`; порты `ImportFileReader`, `ClipboardTextSource`, `CameraAccess` (`CameraAuthorization`); архивы — `ArchiveReader`, `ArchiveReadingError`, `ArchivedConfigurationFile`, `ArchiveEntryPath`, `ArchiveImportLimits`, `ZIPArchiveReader`; QR — `QRCodeDecoder`, `QRCodeDecodingError`, `VisionQRCodeDecoder`; адаптеры `SecurityScopedFileReader`, `ReceivedFileInbox`, `SystemClipboard`, `SystemCameraAccess`, `DroppedImportFile`, сборка `TunnelImportAssembly`; экраны — `TunnelImportModel`, `TunnelImportActions`, `TunnelImportAlert`, `ImportPreviewModel`, `ImportPreviewRow`, `ImportSummary`, `QRScannerModel`, `QRScannerState`, `QRPhotoProblem`, модификатор `tunnelImport(_:)`.
 
 ## Решения
 
@@ -142,6 +150,7 @@ flowchart LR
   - 7 для `SecurityScopedFileReader` во временной папке: чтение под именем файла, нет файла, файл больше лимита, удаление копии из обеих входящих папок после чтения и копии, которую нельзя импортировать; файлы вне входящей папки и входящая папка другого контейнера остаются;
   - архив, который выдал экспорт библиотеки (`ZIPArchiveWriter`), импортируется обратно с теми же конфигурациями и именами.
 - 26 тестов в `TunnelImportPresentationTests`:
+  - `ProfileImportTests` проверяет отмену выбора файла на Mac, несоответствие протокола содержимому, смешанный набор файлов, запрос логина, неверный ключ и сохранение Outline после подтверждения.
   - типы окна выбора: тип другого приложения для `.conf`, каждый тип один раз, системный тип `.conf` этого Mac;
   - «Импортировать» недоступна без выбора и с неверным именем, итоговые имена, переименование с пробелами, итог «2 из 3» и перечитывание списка;
   - файлы, нечитаемые файлы, буфер, пустой буфер, перетаскивание и выбор файлов ведут к одному предпросмотру;
@@ -172,3 +181,4 @@ flowchart LR
 | 2026-11-24 | На iOS буфер обмена снова читает и пишет `UIPasteboard`, чтение — не на главном потоке | M9-03 |
 | 2026-11-25 | На iOS вернулись сканер QR камерой и с фото, `ImportPayload.qrCode` и `ImportFallbackNames`, системная кнопка вставки и удаление входящих копий `ReceivedFileInbox`; типы документов и описание доступа к камере — в `Info.plist` приложения iOS | M9-11 |
 | 2026-11-25 | Smoke UI-тест вставки и аудит доступности сканера QR снова идут в симуляторе iPhone (`Scripts/check.sh --ui`) | M9-13 |
+| 2026-12-30 | Импорт по выбранному протоколу на Mac и проверка ключа Outline перед предпросмотром | M10-07 |

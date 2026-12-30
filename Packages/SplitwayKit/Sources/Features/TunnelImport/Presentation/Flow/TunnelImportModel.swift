@@ -8,6 +8,7 @@ import TunnelLibrary
 public final class TunnelImportModel {
     public var preview: ImportPreviewModel?
     public var isPickingFiles = false
+    private(set) var pickerFormat: ImportFileFormat?
     public private(set) var alert: TunnelImportAlert?
     public var qrScanner: QRScannerModel?
     private var scannedTexts: [String] = []
@@ -27,14 +28,31 @@ public final class TunnelImportModel {
         self.didImport = didImport
     }
 
-    public func pickFiles() {
+    public func pickFiles(for format: ImportFileFormat? = nil) {
+        pickerFormat = format
         isPickingFiles = true
     }
 
-    public func importFiles(_ files: [URL]) async {
+    public func importFiles(_ files: [URL], format: ImportFileFormat? = nil) async {
         let batch = await actions.fileReader.read(files)
-        await showPreview(of: batch.payloads, unreadableFileNames: batch.unreadableFileNames)
+        await showPreview(of: batch.payloads, unreadableFileNames: batch.unreadableFileNames, format: format)
     }
+
+    #if os(macOS)
+        public func pasteOutlineKey() async {
+            do {
+                guard let text = await actions.clipboard.text(),
+                    let prepared = try await actions.prepareImport.outlineKey(text)
+                else {
+                    alert = .invalidOutlineClipboard
+                    return
+                }
+                present(prepared)
+            } catch {
+                alert = .library(error)
+            }
+        }
+    #endif
 
     public func importClipboard() async {
         let text = await actions.clipboard.text()
@@ -82,12 +100,19 @@ public final class TunnelImportModel {
         qrScanner = nil
     }
 
-    private func showPreview(of payloads: [ImportPayload], unreadableFileNames: [String] = []) async {
+    private func showPreview(
+        of payloads: [ImportPayload], unreadableFileNames: [String] = [], format: ImportFileFormat? = nil
+    ) async {
         do {
-            let prepared = try await actions.prepareImport.execute(payloads, unreadableFileNames: unreadableFileNames)
-            preview = ImportPreviewModel(preview: prepared, confirmImport: actions.confirmImport, didImport: didImport)
+            let prepared = try await actions.prepareImport.execute(
+                payloads, unreadableFileNames: unreadableFileNames, format: format)
+            present(prepared)
         } catch {
             alert = .library(error)
         }
+    }
+
+    private func present(_ prepared: ImportPreview) {
+        preview = ImportPreviewModel(preview: prepared, confirmImport: actions.confirmImport, didImport: didImport)
     }
 }
