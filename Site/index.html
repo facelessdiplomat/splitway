@@ -36,7 +36,7 @@
 <div class="hero-text">
 <p class="eyebrow">Free and open source · macOS 26 and later</p>
 <h1>VPN only for the apps that need it</h1>
-<p class="lead">Splitway is a WireGuard® client for Mac. Bring your own configuration, choose which apps go through the tunnel, and everything else stays on your regular connection.</p>
+<p class="lead">Choose which Mac apps use your WireGuard® tunnel. Leave the rest on your regular connection, or route all traffic through the VPN.</p>
 <div class="actions">
 <a class="button button-primary" href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
@@ -56,27 +56,27 @@ Source on GitHub
 <section class="section section-muted" id="features">
 <div class="container">
 <h2 class="section-title">Split tunneling that just works</h2>
-<p class="section-lead">The official WireGuard client sends whole subnets through the tunnel. Splitway lets you pick apps instead, and keeps the rest of your Mac on the regular connection.</p>
+<p class="section-lead">Route your browser through the VPN and leave your video calls on your regular connection. You can change the app list while the tunnel is running.</p>
 <div class="features">
 <article class="card">
 <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="m15 17.5 2 2 4-4"/></svg></div>
-<h3>Choose apps, not subnets</h3>
-<p>Pick apps and command-line tools. Their helpers and the processes they start go along: commands in a selected Terminal use the tunnel too.</p>
+<h3>Choose apps and tools</h3>
+<p>Select Terminal and the commands you run in it use the tunnel too. You can also select individual command-line tools.</p>
 </article>
 <article class="card">
 <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
 <h3>DNS follows the app</h3>
-<p>Name lookups of selected apps go through the tunnel as well, so they do not leak and locations match the VPN.</p>
+<p>Splitway sends DNS requests it can match to selected apps through their tunnel.</p>
 </article>
 <article class="card">
 <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.3 8.2 8 9 4.7-.8 8-4.5 8-9V6l-8-3Z"/><path d="M9 12h6"/></svg></div>
-<h3>Blocked, not exposed</h3>
-<p>If the tunnel drops, selected apps wait for it instead of going direct. You can let them go direct instead, per tunnel.</p>
+<h3>Block traffic on failure</h3>
+<p>By default, if the tunnel stops responding, Splitway blocks new connections from selected apps within its routes. You can change this per tunnel.</p>
 </article>
 <article class="card">
 <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-4 4 3 3m-5-1 2 2"/></svg></div>
 <h3>Your config, your server</h3>
-<p>Import a .conf or .zip, paste from the clipboard or create a tunnel with fresh keys. No accounts and no analytics; keys stay in the Keychain.</p>
+<p>Import a .conf or .zip file, paste a WireGuard configuration or create a tunnel with fresh keys. Splitway stores your keys in Keychain.</p>
 </article>
 <article class="card">
 <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1.5"/><path d="M7 12h10M7 16h6"/></svg></div>
@@ -96,11 +96,11 @@ Source on GitHub
 <div class="container split">
 <div>
 <h2 class="section-title">How it works</h2>
-<p class="section-lead">Splitway uses only public macOS APIs. The routing happens on your Mac, and nothing about your connections is stored or sent anywhere.</p>
+<p class="section-lead">Splitway uses public macOS APIs to choose a route on your Mac. The developer never receives your browsing history.</p>
 <ol class="flow">
 <li><span class="step">1</span><div><h3>An extension sees each connection</h3><p>Splitway installs a network system extension with a transparent proxy. macOS tells it which app opened every TCP or UDP connection.</p></div></li>
-<li><span class="step">2</span><div><h3>Selected apps take the tunnel</h3><p>Connections of the apps you chose go through WireGuard inside the extension. Everything else goes back to macOS and leaves directly.</p></div></li>
-<li><span class="step">3</span><div><h3>Or send all traffic</h3><p>A tunnel can also carry all traffic, like the official client, with an option to keep local networks out.</p></div></li>
+<li><span class="step">2</span><div><h3>Selected apps use the tunnel</h3><p>The extension routes connections from selected apps through the VPN. macOS handles the rest using its normal routes.</p></div></li>
+<li><span class="step">3</span><div><h3>Or route all traffic</h3><p>Choose a WireGuard configuration that covers all internet traffic. You can exclude local networks.</p></div></li>
 </ol>
 </div>
 <img class="screenshot sheet" src="images/apps-en.png" width="480" height="618" alt="Choosing apps for a tunnel: Safari and Terminal are selected, with tabs for all apps, selected apps and command-line tools.">
@@ -110,7 +110,7 @@ Source on GitHub
 <section class="section section-muted" id="install">
 <div class="container">
 <h2 class="section-title">Get started in a minute</h2>
-<p class="section-lead">You need a WireGuard server: your own, on a router, or from a VPN provider that gives out WireGuard configurations.</p>
+<p class="section-lead">For Splitway 1.1, get a WireGuard configuration from your VPN provider or your own server.</p>
 <ol class="install">
 <li><h3>Download</h3><p>Get the latest <a href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg">Splitway.dmg</a>.</p></li>
 <li><h3>Move to Applications</h3><p>Open the image and drag Splitway to Applications. The network extension starts only from there.</p></li>
@@ -132,7 +132,11 @@ Source on GitHub
 <div class="faq">
 <details>
 <summary>Is Splitway a VPN service?</summary>
-<p>No. It is a client that connects to the WireGuard server you or your provider run. There are no Splitway servers, accounts or subscriptions.</p>
+<p>No. Splitway connects to the VPN server you or your provider run. There are no Splitway servers, accounts or subscriptions.</p>
+</details>
+<details>
+<summary>Which VPN profiles can I use?</summary>
+<p>Splitway 1.1 supports one active WireGuard tunnel at a time. OpenVPN profiles, static Outline keys and multiple simultaneous VPNs require Splitway 1.2 or later.</p>
 </details>
 <details>
 <summary>Does Splitway collect data?</summary>
@@ -140,19 +144,19 @@ Source on GitHub
 </details>
 <details>
 <summary>Which apps can I choose?</summary>
-<p>Any app or command-line tool, including Safari and apps built on WebKit or Electron. Processes that a selected app starts go through the tunnel with it. Some system services that work on behalf of Apple apps may still go direct, and the app says so next to them.</p>
+<p>Choose Mac apps such as Safari, apps built on WebKit or Electron, and command-line tools. Helper processes usually follow their parent app. Some system services can connect independently. Splitway marks affected apps in the list.</p>
 </details>
 <details>
-<summary>Why is it not in the App Store?</summary>
-<p>The App Store accepts VPN apps only from companies, and Splitway is an independent open-source project. Instead, every release is signed with Developer ID and notarized by Apple, so macOS opens it without warnings.</p>
+<summary>Where does the Mac download come from?</summary>
+<p>Splitway is distributed through GitHub Releases. Each release is signed with Developer ID and notarized by Apple. On first launch, macOS may ask you to confirm that you want to open the app.</p>
 </details>
 <details>
 <summary>Is there a version for iPhone or iPad?</summary>
-<p>No. iOS does not tell a tunnel which app sent a packet, and iPhone apps can reach people only through the App Store.</p>
+<p>This download is for Mac. The source code includes a personal WireGuard build for iPhone and iPad.</p>
 </details>
 <details>
 <summary>How do I update?</summary>
-<p>Download the new version and replace Splitway in Applications. The network extension updates itself the next time the app starts.</p>
+<p>In Splitway 1.1 or later, choose Splitway › Check for Updates… or open Settings › Updates. The network extension updates when the app restarts.</p>
 </details>
 <details>
 <summary>How do I uninstall?</summary>

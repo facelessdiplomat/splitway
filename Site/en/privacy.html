@@ -22,21 +22,22 @@
 </header>
 <main id="main" class="container document">
 <h1>Splitway Privacy Policy</h1>
-<p class="meta">Version of November 3, 2026. Applies to Splitway for Mac.</p>
+<p class="meta">December 30, 2026. Applies to Splitway for Mac. Version 1.1 supports WireGuard. The information about OpenVPN, Outline and multiple active VPNs applies to version 1.2 and later.</p>
 <h2>In short</h2>
 <p>Splitway does not collect data. The app has no accounts, analytics, ads or tracking, and it never contacts the developer's servers. We do not sell, use or disclose any user data to third parties for any purpose.</p>
 <h2>What stays on your device</h2>
-<p>Everything Splitway needs stays on your device:</p>
+<p>Splitway stores the following information locally on your Mac.</p>
 <ul>
-<li><strong>WireGuard tunnel configurations, including private keys.</strong> They are kept in the keychain and are not synced through iCloud. Splitway's network extension receives a copy of the configuration and keeps it in the system keychain.</li>
-<li><strong>Tunnel names and routing settings:</strong> which apps use the tunnel.</li>
+<li><strong>VPN profiles.</strong> These include WireGuard private keys and, from version 1.2, OpenVPN certificates, keys and sign-in details or Outline access keys. Splitway stores profiles in Keychain without iCloud sync. Its network extension keeps a copy in the system keychain.</li>
+<li><strong>Tunnel names and routing settings</strong>, including which apps use each profile.</li>
 <li><strong>Diagnostic log:</strong> connection and disconnection times, errors and tunnel names. Keys are never written to the log. The log takes at most 2 MB, and old entries are deleted automatically.</li>
 <li><strong>Crash reports</strong> that the system hands to the app on the device (the latest 20 at most).</li>
 <li><strong>Internal settings,</strong> such as whether you have finished the first-run introduction.</li>
 </ul>
 <h2>Network traffic</h2>
-<p>Splitway is a WireGuard client. The traffic you choose goes to the VPN server named in the tunnel configuration. You or your VPN provider choose and set up that server. The developer of Splitway has nothing to do with it and cannot see your traffic. How data is handled on the server is up to its operator.</p>
-<p>To send only what you chose through the tunnel, Splitway identifies which app opens a connection. This happens only on the device: addresses, site names and connection lists are neither stored nor sent anywhere.</p>
+<p>Your routing settings determine which connections go through each VPN server. You or your provider choose the server. Its operator determines how it handles traffic. The developer of Splitway cannot see your traffic.</p>
+<p>Splitway identifies the app that opens a connection on your Mac. It does not send the developer the app’s identity, the sites you visit or a list of your connections.</p>
+<p>If you use a hostname for your VPN server, your Mac looks up its address before the tunnel starts. For WireGuard, the profile can specify DNS servers. From version 1.2, OpenVPN uses the DNS servers supplied by the VPN server. If none are usable, Splitway sends DNS queries through the tunnel to 1.1.1.1. Outline also uses 1.1.1.1 through the tunnel. The DNS resolver receives the names you look up.</p>
 <h2>Updates</h2>
 <p>Splitway checks for new versions by asking GitHub, where its releases are published, for the list of versions. It does this when you choose Check for Updates… and, if you allow it, automatically once a day: Splitway asks for your permission on the second launch, and you can change it in Settings at any time. As with any website visit, GitHub sees your IP address and the name and version of the app; Splitway adds nothing else to the request. If you agree to install an update, Splitway downloads it from GitHub too. GitHub handles this data under the GitHub Privacy Statement.</p>
 <h2>Permissions</h2>
@@ -45,19 +46,19 @@
 <li><strong>Network extension</strong> — to route the traffic of the chosen apps. Splitway reads the list of installed apps and their signatures to show them to you when you choose and to recognize the chosen apps.</li>
 </ul>
 <h2>When data leaves the device</h2>
-<p>Apart from the update check described above, Splitway sends nothing by itself. Data leaves the device only when you act, and you choose the recipient:</p>
+<p>You can export or share the following files. You choose who receives them.</p>
 <ul>
-<li><strong>Tunnel export</strong> — a file with private keys. The app warns you about this before exporting.</li>
+<li><strong>Tunnel exports</strong> can include private keys and, from version 1.2, OpenVPN usernames and passwords or Outline access keys. Splitway warns you before export. Keep these files private.</li>
 <li><strong>Log export</strong> — a text file.</li>
 <li><strong>Crash report</strong> — an archive with the log and system reports that you send through the Share menu.</li>
 </ul>
 <p>If you send a report to the developer yourself, it is used only to find and fix the problem and is never passed to third parties.</p>
 <p>If "Share With App Developers" is turned on in System Settings, Apple may share crash reports and usage statistics with developers. This is governed by Apple's privacy policy. You can turn this setting on or off in System Settings under Privacy &amp; Security.</p>
 <h2>Retention and deletion</h2>
-<p>Data stays on the device until you delete it:</p>
+<p>You can remove the data stored by Splitway on your Mac.</p>
 <ul>
-<li>deleting a tunnel erases its configuration and keys;</li>
-<li>Clear Log erases the log;</li>
+<li>Deleting a tunnel removes its configuration and saved credentials.</li>
+<li>Clear Log erases the log.</li>
 <li>Uninstall Splitway… in Settings erases the tunnels with their keys, including the copy in the system keychain, the VPN configurations, the app's data and the network extension. Moving the app to the Trash leaves all of this in place.</li>
 </ul>
 <p>The developer has none of your data, so no separate deletion request is needed. If you have sent us a crash report, write to us and we will delete it.</p>

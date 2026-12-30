@@ -3,7 +3,7 @@
 <h1 align="center">Splitway</h1>
 
 <p align="center"><strong>VPN only for the apps that need it.</strong><br>
-A free, open-source WireGuard® client for Mac with per-app split tunneling.</p>
+A free, open-source VPN client for Mac with per-app split tunneling.</p>
 
 <p align="center">
 <a href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg">Download for Mac</a> ·
@@ -15,12 +15,12 @@ A free, open-source WireGuard® client for Mac with per-app split tunneling.</p>
 
 ## What it does
 
-Splitway connects to the WireGuard server you bring — your own, on a router, or from a VPN provider. Unlike the official client, it lets you choose which apps go through the tunnel. Everything else stays on your regular connection.
+Splitway 1.2 for Mac supports WireGuard®, OpenVPN and Outline. Run a primary VPN alongside separate VPNs for individual apps. Version 1.1 supports one active WireGuard profile at a time.
 
-- **Apps, not subnets.** Pick apps and command-line tools. Helpers and processes started by a selected app go with it: commands in a selected Terminal use the tunnel too.
-- **DNS follows the app.** Name lookups of selected apps go through the tunnel, so they do not leak.
-- **Blocked, not exposed.** If the tunnel drops, selected apps wait for it instead of going direct (configurable per tunnel).
-- **All traffic when you need it**, with the option to exclude private networks, like the official client.
+- **App selection.** Pick apps and command-line tools. A child process uses its own rule first, then the rule for its nearest selected parent.
+- **DNS follows the app.** Each profile has its own DNS settings and answer cache.
+- **Block on failure.** By default, an unavailable app tunnel blocks new connections covered by its routes. You can change this per profile.
+- **All traffic when you need it.** WireGuard profiles can also exclude private networks.
 - **Your keys stay yours.** No accounts, no analytics, no developer servers. Keys live in the Keychain.
 - Menu bar, launch at login, Shortcuts and Siri, English and Russian.
 
@@ -29,13 +29,31 @@ Splitway connects to the WireGuard server you bring — your own, on a router, o
 1. Download the latest [Splitway.dmg](https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg). Releases are signed with Developer ID and notarized by Apple.
 2. Drag Splitway to Applications — the network extension starts only from there.
 3. On first launch, allow the extension in System Settings › General › Login Items & Extensions › Network Extensions.
-4. Import your WireGuard configuration, allow the VPN configuration when macOS asks, and connect.
+4. Import a tunnel, allow the VPN configuration when macOS asks, and connect.
 
 Requires macOS 26 or later on Apple silicon or Intel.
 
+## Mac profiles
+
+OpenVPN, Outline and simultaneous profiles require version 1.2 and its updated network extension.
+
+- **WireGuard** uses existing `.conf` files.
+- **OpenVPN** accepts self-contained `.ovpn` TUN profiles with an inline CA, one of `tls-auth`, `tls-crypt` or `tls-crypt-v2`, and modern AEAD ciphers. Supply credentials at import if requested. Only the first remote is used. The server certificate must include a matching subject alternative name.
+- **Outline** accepts a static `ss://` key from the clipboard or a `.ss` file. Dynamic keys and plugins are unsupported. Each TCP or UDP flow connects on demand, so the connected status alone does not validate the key.
+
+Use the editor to select apps. Splitway controls routing and uses the DNS servers pushed by OpenVPN. Without usable pushed DNS, and for Outline, it sends DNS through the tunnel to `1.1.1.1`. Exports can contain passwords and private keys. iPhone and iPad builds still use WireGuard only.
+
+### Using several VPNs at once
+
+1. Set the first profile to **Primary VPN** in the editor and connect it.
+2. In another profile, choose **Selected apps**, add your browser, save and connect. You can connect a third profile for your messaging app.
+3. Check the active profiles in the menu bar. Switching the primary VPN leaves app profiles running. Without a primary VPN, unassigned apps use their regular connection.
+
+An app can belong to one active app profile at a time. WireGuard still respects `AllowedIPs`. See the [routing rules and test plan](docs/features/ConcurrentProfiles.md) in Russian.
+
 ## How it works
 
-A network system extension hosts two providers. A transparent proxy (`NETransparentProxyProvider`) learns which app opened each TCP or UDP flow; flows of selected apps go through WireGuard running on a userspace network stack (wireguard-go with gVisor netstack), and the rest go back to macOS. A packet tunnel provider runs the classic All traffic mode. Only public APIs are used.
+A transparent proxy (`NETransparentProxyProvider`) picks a profile for each TCP or UDP flow by its source app. Each app profile uses a separate gVisor network stack. macOS routes the remaining flows, including traffic covered by the primary VPN’s packet tunnel.
 
 The app is Swift 6 with SwiftUI; the engine is Go behind a small C API. The design documents are in Russian: start with [docs/02-architecture.md](docs/02-architecture.md), and see the full list in [README.ru.md](README.ru.md#документация).
 
