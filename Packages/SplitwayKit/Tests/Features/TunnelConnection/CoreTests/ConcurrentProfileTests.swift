@@ -80,8 +80,7 @@ struct ConcurrentProfileTests {
         await idle.holdNextInstall()
         let connecting = Task { try await coordinator.activate(browser) }
         await idle.waitUntilInstallIsHeld()
-        let cancellation = Task { try await coordinator.deactivate(browser.id) }
-        await Task.yield()
+        let cancellation = Task.immediate { try await coordinator.deactivate(browser.id) }
         await idle.releaseHeldInstall()
         try await connecting.value
         try await cancellation.value
