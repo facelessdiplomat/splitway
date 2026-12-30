@@ -326,17 +326,82 @@ h3 {
   height: 22px;
 }
 
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
-  gap: 56px;
-  align-items: start;
+.gallery {
+  padding-block: 44px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  background: linear-gradient(var(--surface), var(--background));
 }
 
-.sheet {
-  border-radius: 20px;
-  max-width: min(100%, 440px);
-  justify-self: center;
+.gallery .section-lead {
+  margin: 0 auto 16px;
+  max-width: 800px;
+  text-wrap: balance;
+}
+
+.profile-shots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 8px;
+  justify-content: center;
+  max-width: 940px;
+  margin-inline: auto;
+}
+
+.profile-shots input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+}
+
+.profile-shots label {
+  min-width: 114px;
+  padding: 9px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  cursor: pointer;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.profile-shots label:hover {
+  border-color: var(--accent);
+}
+
+.profile-shots input:checked + label {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.profile-shots input:focus-visible + label {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.profile-shots figure {
+  flex-basis: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+#browser-shot:checked ~ #amsterdam,
+#chat-shot:checked ~ #prague {
+  display: none;
+}
+
+.profile-shots a {
+  display: block;
+  cursor: zoom-in;
+}
+
+.profile-shots figcaption {
+  margin-top: 24px;
+  color: var(--text-muted);
+  font-size: 15px;
+  text-wrap: balance;
 }
 
 .flow {
@@ -344,7 +409,8 @@ h3 {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 18px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
 }
 
 .flow li {
@@ -700,8 +766,7 @@ h3 {
     padding: 48px 0 40px;
   }
 
-  .hero .container,
-  .split {
+  .hero .container {
     grid-template-columns: minmax(0, 1fr);
     gap: 36px;
   }
@@ -714,7 +779,7 @@ h3 {
     padding: 56px 0;
   }
 
-  .features {
+  .features, .flow {
     grid-template-columns: minmax(0, 1fr);
   }
 }
