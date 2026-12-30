@@ -25,4 +25,13 @@ reject_draft "$ready" v1.2 abc
 reject_draft "$draft" v1.2 abc Splitway.dmg Splitway.dmg.sha256 appcast.xml
 reject_draft "$ready" v1.2 abc Splitway.dmg appcast.xml
 
+if ! matches_update_public_key expected expected; then
+    printf 'A matching update key was rejected\n' >&2
+    exit 1
+fi
+if matches_update_public_key expected previous || matches_update_public_key '' ''; then
+    printf 'A missing or mismatched update key was accepted\n' >&2
+    exit 1
+fi
+
 printf 'Release checks passed\n'

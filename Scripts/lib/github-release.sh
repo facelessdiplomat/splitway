@@ -13,3 +13,7 @@ matches_release_draft() {
 release_metadata() {
     gh release view "$1" --json isDraft,isPrerelease,tagName,targetCommitish,assets
 }
+
+matches_update_public_key() {
+    [[ -n "$1" && "$1" == "$2" ]]
+}

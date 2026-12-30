@@ -10,7 +10,7 @@ settings:
   base:
     SPLITWAY_BUNDLE_ID_PREFIX: com.facelessdiplomat
     SPLITWAY_UPDATE_FEED_URL: https://github.com/facelessdiplomat/splitway/releases/latest/download/appcast.xml
-    SPLITWAY_UPDATE_PUBLIC_KEY: 4Qdz/CnCaYgplMJWnHwupw108iZwiI5aQeZg8Imu4fE=
+    SPLITWAY_UPDATE_PUBLIC_KEY: 6N+AoSajigHke5unK3y1si1FN064wtfXkGAvAJGj5sg=
     MARKETING_VERSION: 0.1.0
     CURRENT_PROJECT_VERSION: 1
     SWIFT_VERSION: "6.0"
