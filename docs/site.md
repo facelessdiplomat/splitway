@@ -26,6 +26,14 @@
 
 На главной в разделе `#screenshots` можно выбрать Firefox или Telegram и открыть снимок в полном размере. Те же файлы используют оба README. В светлой теме (`images/main-{en,ru}.png`) выбран профиль OpenVPN «Прага» для Firefox, в тёмной (`images/apps-{en,ru}.png`) — профиль Outline «Амстердам» для Telegram. В обоих случаях основной VPN — WireGuard «Стокгольм». [Как подготовлены демонстрационные снимки](localization.md#снимки-экрана-для-сайта).
 
+## Карточки ссылок
+
+На главных страницах, в поддержке и в политике конфиденциальности заданы собственные заголовки, описания и канонические адреса. Метаданные Open Graph и Twitter Cards находятся в исходном HTML. Русские страницы ссылаются на `Site/images/preview-ru.png`, английские — на `Site/images/preview-en.png`. При переносе сайта на другой домен обновите абсолютные адреса в `<head>` всех шести страниц.
+
+Макет [social-preview.html](social-preview.html) использует иконку из `Site/images/`. Откройте его в Chromium при размере окна просмотра 1280 × 640 CSS-пикселей и масштабе 1×. Сохраните снимок области просмотра в PNG, затем добавьте `#ru` к адресу макета и сохраните русскую версию. Проверьте, что при ширине около 350 пикселей читаются слоган и названия протоколов.
+
+GitHub хранит обложку репозитория отдельно. Английский PNG загружается в [Settings → General → Social preview](https://github.com/facelessdiplomat/splitway/settings) согласно [инструкции GitHub](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/customizing-your-repositorys-social-media-preview). При изменении картинки на сайте повторите загрузку для репозитория.
+
 ## Проверка и публикация
 
 - `Scripts/check-site.sh` — шаг `Scripts/check.sh`: все относительные ссылки и картинки страниц существуют.
