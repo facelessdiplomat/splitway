@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Splitway — VPN только для нужных приложений</title>
-<meta name="description" content="Splitway — бесплатный клиент WireGuard для Mac с открытым кодом. Выберите приложения, которые идут через туннель, остальное работает как обычно.">
+<title>Splitway — Свой VPN для каждого приложения на Mac</title>
+<meta name="description" content="Splitway — бесплатный VPN-клиент для Mac с открытым кодом. Подключите WireGuard, OpenVPN и Outline одновременно и выберите отдельный VPN для каждого приложения.">
 <link rel="icon" type="image/png" href="../images/icon-64.png">
 <link rel="apple-touch-icon" href="../images/icon-180.png">
 <link rel="alternate" hreflang="en" href="../">
@@ -34,9 +34,9 @@
 </svg>
 <div class="container">
 <div class="hero-text">
-<p class="eyebrow">Бесплатно и с открытым кодом · macOS 26 и новее</p>
-<h1>VPN только для нужных приложений</h1>
-<p class="lead">Выберите, какие приложения на Mac будут работать через WireGuard®. Остальные могут использовать обычное подключение. Через VPN можно направить и весь трафик.</p>
+<p class="eyebrow">Splitway 1.2 · macOS 26+ · Бесплатно</p>
+<h1>Свой VPN для каждого приложения</h1>
+<p class="lead">Подключите основной VPN для Mac и отдельные VPN для браузера и мессенджера. WireGuard®, OpenVPN и Outline могут работать одновременно.</p>
 <div class="actions">
 <a class="button button-primary" href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
@@ -47,16 +47,40 @@
 Код на GitHub
 </a>
 </div>
-<p class="fine-print">Подписано Developer ID и нотаризовано Apple · Apple silicon и Intel · <a href="https://github.com/facelessdiplomat/splitway/releases">Все версии</a></p>
+<p class="fine-print">Подписано Developer ID и нотаризовано Apple · Apple silicon и Intel · <a href="https://github.com/facelessdiplomat/splitway/releases/tag/v1.2">Что нового в 1.2</a></p>
 </div>
-<img class="screenshot" src="../images/main-ru.png" width="962" height="575" alt="Окно Splitway: туннель «Прага» пропускает через себя только Safari и Терминал, туннели «Амстердам» и «Дом» пропускают весь трафик.">
+<figure class="routing-example">
+<figcaption>Пример маршрутизации</figcaption>
+<label class="primary-control">Основной VPN <input type="checkbox" role="switch" checked aria-controls="other-apps"></label>
+<ul class="routes">
+<li class="route">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg>
+<span>Браузер</span>
+<span class="route-line" aria-hidden="true"></span>
+<span class="vpn-route">Прага<small>OpenVPN</small></span>
+</li>
+<li class="route">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-9 8.5 10 10 0 0 1-4-.8L3 21l1.5-5A8 8 0 0 1 3 11.5a9 8.5 0 0 1 18 0Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg>
+<span>Мессенджер</span>
+<span class="route-line" aria-hidden="true"></span>
+<span class="vpn-route">Амстердам<small>Outline</small></span>
+</li>
+<li class="route" id="other-apps" aria-live="polite">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+<span>Остальные приложения</span>
+<span class="route-line" aria-hidden="true"></span>
+<span class="vpn-route">Стокгольм<small>WireGuard</small></span>
+<span class="direct-route">Без VPN<small>Маршруты Mac</small></span>
+</li>
+</ul>
+</figure>
 </div>
 </section>
 
 <section class="section section-muted" id="features">
 <div class="container">
-<h2 class="section-title">Раздельное туннелирование без возни</h2>
-<p class="section-lead">Направьте браузер через VPN, а видеозвонки оставьте на обычном подключении. Список приложений можно менять, пока туннель работает.</p>
+<h2 class="section-title">Как разделить трафик на Mac</h2>
+<p class="section-lead">У каждого профиля свой список приложений. Остальной трафик идёт через основной VPN в пределах его маршрутов. Если его отключить, для остальных приложений действуют обычные маршруты Mac.</p>
 <div class="features">
 <article class="card">
 <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="m15 17.5 2 2 4-4"/></svg></div>
@@ -75,18 +99,18 @@
 </article>
 <article class="card">
 <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-4 4 3 3m-5-1 2 2"/></svg></div>
-<h3>Ваш конфиг, ваш сервер</h3>
-<p>Импортируйте файл .conf или .zip, вставьте конфигурацию WireGuard из буфера обмена или создайте туннель с новыми ключами. Ключи хранятся в связке ключей.</p>
+<h3>Три типа профилей</h3>
+<p>Добавьте файл WireGuard (.conf), профиль OpenVPN (.ovpn) или статический ключ Outline (ss:// или файл .ss). Секреты хранятся в связке ключей Mac.</p>
 </article>
 <article class="card">
 <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1.5"/><path d="M7 12h10M7 16h6"/></svg></div>
-<h3>Всегда под рукой</h3>
-<p>Переключайте туннели из строки меню, запускайте Splitway при входе или подключайтесь через «Команды» и Siri.</p>
+<h3>Управление из строки меню</h3>
+<p>Смотрите, какие VPN подключены, и меняйте основной VPN, не отключая профили приложений. Подключаться можно и через «Команды» или Siri.</p>
 </article>
 <article class="card">
 <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></div>
 <h3>Открытый код</h3>
-<p>Весь код приложения на GitHub под лицензией GPL-3.0: его можно прочитать, собрать самостоятельно или помочь улучшить.</p>
+<p>Код Splitway доступен на GitHub под лицензией GPL-3.0. Его можно изучить, собрать приложение самостоятельно или предложить изменения.</p>
 </article>
 </div>
 </div>
@@ -95,12 +119,12 @@
 <section class="section" id="how">
 <div class="container split">
 <div>
-<h2 class="section-title">Как это работает</h2>
-<p class="section-lead">Splitway выбирает маршрут на вашем Mac через публичные API macOS. Разработчик не получает историю посещённых сайтов.</p>
+<h2 class="section-title">Как подключить несколько VPN</h2>
+<p class="section-lead">Добавьте профили от своего провайдера или с собственных серверов. Для каждого откройте «Изменить туннель» и выберите роль VPN в разделе «Маршрутизация».</p>
 <ol class="flow">
-<li><span class="step">1</span><div><h3>Расширение видит каждое соединение</h3><p>Splitway ставит системное сетевое расширение с прозрачным прокси. macOS сообщает ему, какое приложение открыло каждое TCP- или UDP-соединение.</p></div></li>
-<li><span class="step">2</span><div><h3>Выбранные приложения используют туннель</h3><p>Расширение направляет соединения выбранных приложений через VPN. Для остальных macOS использует системные маршруты.</p></div></li>
-<li><span class="step">3</span><div><h3>Или весь трафик</h3><p>Выберите конфигурацию WireGuard с маршрутами для всего интернет-трафика. Локальные сети можно исключить.</p></div></li>
+<li><span class="step">1</span><div><h3>Выберите основной VPN</h3><p>В первом профиле выберите «Основной VPN», сохраните изменения и подключитесь. Пропустите этот шаг, если VPN нужен только отдельным приложениям.</p></div></li>
+<li><span class="step">2</span><div><h3>Назначьте VPN браузеру</h3><p>В другом профиле выберите «Выбранные приложения» → «Выбрать приложения…». Добавьте браузер, нажмите «Готово», сохраните профиль и подключитесь.</p></div></li>
+<li><span class="step">3</span><div><h3>Добавьте мессенджер</h3><p>Повторите второй шаг с отдельным профилем для мессенджера. В строке меню Splitway проверьте, какие подключения активны.</p></div></li>
 </ol>
 </div>
 <img class="screenshot sheet" src="../images/apps-ru.png" width="480" height="618" alt="Выбор приложений для туннеля: выбраны Safari и Терминал, есть вкладки «Все», «Выбранные» и «Утилиты командной строки».">
@@ -109,13 +133,14 @@
 
 <section class="section section-muted" id="install">
 <div class="container">
-<h2 class="section-title">Начать за минуту</h2>
-<p class="section-lead">Для Splitway 1.1 понадобится конфигурация WireGuard от VPN-провайдера или с вашего сервера.</p>
+<h2 class="section-title">Установка Splitway на Mac</h2>
+<p class="section-lead">Подготовьте конфигурацию WireGuard или OpenVPN либо статический ключ доступа Outline. Несколько профилей можно импортировать из одного ZIP-архива.</p>
+<p class="upgrade"><strong>Переходите с 1.1?</strong> Установите 1.2 вручную поверх старой версии. Пункт «Удалить Splitway…» стирает профили и ключи. <a href="support.html#upgrade">Как обновить Splitway</a></p>
 <ol class="install">
 <li><h3>Скачайте</h3><p>Возьмите последний <a href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg">Splitway.dmg</a>.</p></li>
 <li><h3>Перенесите в «Программы»</h3><p>Откройте образ и перетащите Splitway в «Программы»: сетевое расширение запускается только оттуда.</p></li>
 <li><h3>Разрешите расширение</h3><p>При первом запуске включите Splitway в «Системные настройки › Основные › Объекты входа и расширения › Сетевые расширения». Приложение подскажет путь.</p></li>
-<li><h3>Импортируйте и подключитесь</h3><p>Добавьте конфигурацию, разрешите конфигурацию VPN, когда macOS спросит, выберите приложения и включите туннель.</p></li>
+<li><h3>Подключите VPN</h3><p>Нажмите «+» и импортируйте профиль из файла или буфера обмена. Выберите роль VPN и подключитесь. При запросе macOS разрешите добавление конфигурации VPN.</p></li>
 </ol>
 <ul class="requirements">
 <li>macOS 26 Tahoe и новее</li>
@@ -136,7 +161,15 @@
 </details>
 <details>
 <summary>Какие профили VPN можно использовать?</summary>
-<p>В Splitway 1.1 можно включить один туннель WireGuard. Для профилей OpenVPN, статических ключей Outline и одновременной работы нескольких VPN нужна версия 1.2 или новее.</p>
+<p>Подойдут конфигурации WireGuard, самодостаточные профили OpenVPN для TUN со встроенным сертификатом CA и статические ключи Outline. <a href="support.html#profiles">Требования к профилям</a></p>
+</details>
+<details>
+<summary>Можно ли назначить одному приложению два VPN?</summary>
+<p>Нет. Одно приложение может быть в списке только одного активного профиля. Чтобы перенести его, удалите приложение из прежнего списка или отключите тот профиль. Новое правило действует для новых соединений.</p>
+</details>
+<details>
+<summary>Что происходит с маршрутами WireGuard?</summary>
+<p>Splitway учитывает <code>AllowedIPs</code> для каждого профиля WireGuard. Если в основном профиле указана только рабочая сеть, через него пойдёт только трафик к этой сети.</p>
 </details>
 <details>
 <summary>Splitway собирает данные?</summary>
@@ -156,7 +189,7 @@
 </details>
 <details>
 <summary>Как перейти с версии 1.1 на 1.2?</summary>
-<p>Из-за смены ключей подписи версию 1.2 нужно установить вручную. Когда она появится в разделе «Все версии», скачайте Splitway.dmg из этого выпуска. Отключите VPN, завершите работу Splitway, откройте образ и замените приложение в папке «Программы». Запустите Splitway, при необходимости разрешите сетевое расширение и подключитесь снова.</p>
+<p>Из-за смены ключей подписи обновитесь вручную. Скачайте <a href="https://github.com/facelessdiplomat/splitway/releases/tag/v1.2">версию 1.2</a>, отключите VPN и завершите работу Splitway. Замените приложение в папке «Программы». <strong>Не используйте «Удалить Splitway…»</strong> в настройках, иначе будут удалены профили и ключи. Откройте Splitway и при необходимости разрешите расширение.</p>
 </details>
 <details>
 <summary>Как удалить?</summary>
@@ -168,7 +201,7 @@
 
 <section class="section section-muted cta">
 <div class="container">
-<h2 class="section-title">Только то, что нужно, — через туннель</h2>
+<h2 class="section-title">Скачать Splitway для Mac</h2>
 <p class="section-lead" style="margin-inline:auto">Бесплатно, с открытым кодом и без сбора данных.</p>
 <div class="actions">
 <a class="button button-primary" href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg">Скачать для Mac</a>

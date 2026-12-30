@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Splitway — VPN only for the apps that need it</title>
-<meta name="description" content="Splitway is a free, open-source WireGuard client for Mac. Choose which apps go through the tunnel; everything else stays on your regular connection.">
+<title>Splitway — A different VPN for each app on Mac</title>
+<meta name="description" content="Splitway is a free, open-source VPN client for Mac. Connect WireGuard, OpenVPN and Outline at the same time and choose a different VPN for each app.">
 <link rel="icon" type="image/png" href="images/icon-64.png">
 <link rel="apple-touch-icon" href="images/icon-180.png">
 <link rel="alternate" hreflang="ru" href="ru/">
@@ -34,9 +34,9 @@
 </svg>
 <div class="container">
 <div class="hero-text">
-<p class="eyebrow">Free and open source · macOS 26 and later</p>
-<h1>VPN only for the apps that need it</h1>
-<p class="lead">Choose which Mac apps use your WireGuard® tunnel. Leave the rest on your regular connection, or route all traffic through the VPN.</p>
+<p class="eyebrow">Splitway 1.2 · macOS 26+ · Free</p>
+<h1>A different VPN for each app</h1>
+<p class="lead">Set a primary VPN for your Mac and separate VPNs for your browser and messaging app. WireGuard®, OpenVPN and Outline can run at the same time.</p>
 <div class="actions">
 <a class="button button-primary" href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
@@ -47,16 +47,40 @@ Download for Mac
 Source on GitHub
 </a>
 </div>
-<p class="fine-print">Signed with Developer ID and notarized by Apple · Apple silicon and Intel · <a href="https://github.com/facelessdiplomat/splitway/releases">All versions</a></p>
+<p class="fine-print">Signed with Developer ID and notarized by Apple · Apple silicon and Intel · <a href="https://github.com/facelessdiplomat/splitway/releases/tag/v1.2">What’s new in 1.2</a></p>
 </div>
-<img class="screenshot" src="images/main-en.png" width="962" height="575" alt="The Splitway window: the Prague tunnel routes only Safari and Terminal through the tunnel, the Amsterdam and Home tunnels route all traffic.">
+<figure class="routing-example">
+<figcaption>Example routes</figcaption>
+<label class="primary-control">Primary VPN <input type="checkbox" role="switch" checked aria-controls="other-apps"></label>
+<ul class="routes">
+<li class="route">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 9h18M7 6.5h.01M10 6.5h.01"/></svg>
+<span>Browser</span>
+<span class="route-line" aria-hidden="true"></span>
+<span class="vpn-route">Prague<small>OpenVPN</small></span>
+</li>
+<li class="route">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-9 8.5 10 10 0 0 1-4-.8L3 21l1.5-5A8 8 0 0 1 3 11.5a9 8.5 0 0 1 18 0Z"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg>
+<span>Messaging app</span>
+<span class="route-line" aria-hidden="true"></span>
+<span class="vpn-route">Amsterdam<small>Outline</small></span>
+</li>
+<li class="route" id="other-apps" aria-live="polite">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></svg>
+<span>Other apps</span>
+<span class="route-line" aria-hidden="true"></span>
+<span class="vpn-route">Stockholm<small>WireGuard</small></span>
+<span class="direct-route">No VPN<small>Mac routes</small></span>
+</li>
+</ul>
+</figure>
 </div>
 </section>
 
 <section class="section section-muted" id="features">
 <div class="container">
-<h2 class="section-title">Split tunneling that just works</h2>
-<p class="section-lead">Route your browser through the VPN and leave your video calls on your regular connection. You can change the app list while the tunnel is running.</p>
+<h2 class="section-title">Split tunneling on your Mac</h2>
+<p class="section-lead">Each profile has its own app list. Your primary VPN handles other traffic within its routes. Turn it off and the remaining apps use your Mac’s usual routes.</p>
 <div class="features">
 <article class="card">
 <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="m15 17.5 2 2 4-4"/></svg></div>
@@ -75,18 +99,18 @@ Source on GitHub
 </article>
 <article class="card">
 <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-4 4 3 3m-5-1 2 2"/></svg></div>
-<h3>Your config, your server</h3>
-<p>Import a .conf or .zip file, paste a WireGuard configuration or create a tunnel with fresh keys. Splitway stores your keys in Keychain.</p>
+<h3>Three profile types</h3>
+<p>Add a WireGuard file (.conf), an OpenVPN profile (.ovpn) or a static Outline key (ss:// or a .ss file). Your Mac stores credentials in Keychain.</p>
 </article>
 <article class="card">
 <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1.5"/><path d="M7 12h10M7 16h6"/></svg></div>
-<h3>Always at hand</h3>
-<p>Switch tunnels from the menu bar, start Splitway at login, or ask Shortcuts and Siri to connect.</p>
+<h3>Menu bar controls</h3>
+<p>See all active VPNs and switch the primary one while your app profiles stay connected. You can also connect using Shortcuts or Siri.</p>
 </article>
 <article class="card">
 <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></svg></div>
 <h3>Open source</h3>
-<p>The whole app is on GitHub under GPL-3.0: read the code, build it yourself or help improve it.</p>
+<p>Splitway is available on GitHub under GPL-3.0. Read the source, build the app yourself or contribute changes.</p>
 </article>
 </div>
 </div>
@@ -95,12 +119,12 @@ Source on GitHub
 <section class="section" id="how">
 <div class="container split">
 <div>
-<h2 class="section-title">How it works</h2>
-<p class="section-lead">Splitway uses public macOS APIs to choose a route on your Mac. The developer never receives your browsing history.</p>
+<h2 class="section-title">How to connect multiple VPNs</h2>
+<p class="section-lead">Add profiles from your provider or your own servers. For each profile, open Edit Tunnel and choose a VPN role under Routing.</p>
 <ol class="flow">
-<li><span class="step">1</span><div><h3>An extension sees each connection</h3><p>Splitway installs a network system extension with a transparent proxy. macOS tells it which app opened every TCP or UDP connection.</p></div></li>
-<li><span class="step">2</span><div><h3>Selected apps use the tunnel</h3><p>The extension routes connections from selected apps through the VPN. macOS handles the rest using its normal routes.</p></div></li>
-<li><span class="step">3</span><div><h3>Or route all traffic</h3><p>Choose a WireGuard configuration that covers all internet traffic. You can exclude local networks.</p></div></li>
+<li><span class="step">1</span><div><h3>Set a primary VPN</h3><p>Choose Primary VPN in the first profile, save and connect. Skip this step if you only want a VPN for specific apps.</p></div></li>
+<li><span class="step">2</span><div><h3>Give your browser its own VPN</h3><p>In another profile, choose Selected apps, then click Choose Apps… to add your browser. Click Done, save the profile and connect.</p></div></li>
+<li><span class="step">3</span><div><h3>Add your messaging app</h3><p>Repeat step two with a separate profile for your messaging app. Open Splitway in the menu bar to check all active connections.</p></div></li>
 </ol>
 </div>
 <img class="screenshot sheet" src="images/apps-en.png" width="480" height="618" alt="Choosing apps for a tunnel: Safari and Terminal are selected, with tabs for all apps, selected apps and command-line tools.">
@@ -109,13 +133,14 @@ Source on GitHub
 
 <section class="section section-muted" id="install">
 <div class="container">
-<h2 class="section-title">Get started in a minute</h2>
-<p class="section-lead">For Splitway 1.1, get a WireGuard configuration from your VPN provider or your own server.</p>
+<h2 class="section-title">Install Splitway on your Mac</h2>
+<p class="section-lead">Have a WireGuard or OpenVPN configuration or a static Outline access key ready. You can import several profiles from a single ZIP file.</p>
+<p class="upgrade"><strong>Upgrading from 1.1?</strong> Install 1.2 manually over your existing copy. The Uninstall Splitway… option deletes your profiles and keys. <a href="en/support.html#upgrade">Upgrade instructions</a></p>
 <ol class="install">
 <li><h3>Download</h3><p>Get the latest <a href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg">Splitway.dmg</a>.</p></li>
 <li><h3>Move to Applications</h3><p>Open the image and drag Splitway to Applications. The network extension starts only from there.</p></li>
 <li><h3>Allow the extension</h3><p>On first launch, turn Splitway on in System Settings › General › Login Items &amp; Extensions › Network Extensions. The app guides you.</p></li>
-<li><h3>Import and connect</h3><p>Add your configuration, allow the VPN configuration when macOS asks, choose the apps and turn the tunnel on.</p></li>
+<li><h3>Connect a VPN</h3><p>Click + and import a profile from a file or the clipboard. Choose a VPN role and connect. Allow the VPN configuration if macOS asks.</p></li>
 </ol>
 <ul class="requirements">
 <li>macOS 26 Tahoe or later</li>
@@ -136,7 +161,15 @@ Source on GitHub
 </details>
 <details>
 <summary>Which VPN profiles can I use?</summary>
-<p>Splitway 1.1 supports one active WireGuard tunnel at a time. OpenVPN profiles, static Outline keys and multiple simultaneous VPNs require Splitway 1.2 or later.</p>
+<p>Use a WireGuard configuration, a self-contained OpenVPN TUN profile with an inline CA certificate, or a static Outline key. See the <a href="en/support.html#profiles">profile requirements</a>.</p>
+</details>
+<details>
+<summary>Can one app use two VPN profiles at once?</summary>
+<p>No. An app can appear in only one active app profile. Remove it from the previous list or disconnect that profile before moving it. Changes apply to new connections.</p>
+</details>
+<details>
+<summary>What happens to WireGuard routes?</summary>
+<p>Splitway respects <code>AllowedIPs</code> for each WireGuard profile. If the primary profile only lists your work network, only traffic to that network goes through it.</p>
 </details>
 <details>
 <summary>Does Splitway collect data?</summary>
@@ -156,7 +189,7 @@ Source on GitHub
 </details>
 <details>
 <summary>How do I upgrade from 1.1 to 1.2?</summary>
-<p>Version 1.2 uses new signing keys, so install this update manually. Once 1.2 appears under All versions, download Splitway.dmg for that release. Disconnect your VPN, quit Splitway, open the disk image and replace Splitway in Applications. Open the app, approve the network extension if prompted, then reconnect.</p>
+<p>The signing keys changed, so this update requires a manual install. Download <a href="https://github.com/facelessdiplomat/splitway/releases/tag/v1.2">version 1.2</a>, disconnect your VPNs, quit Splitway and replace the app in Applications. <strong>Avoid Uninstall Splitway…</strong> in Settings because it deletes your profiles and keys. Reopen Splitway and approve the extension if prompted.</p>
 </details>
 <details>
 <summary>How do I uninstall?</summary>
@@ -168,7 +201,7 @@ Source on GitHub
 
 <section class="section section-muted cta">
 <div class="container">
-<h2 class="section-title">Route only what matters</h2>
+<h2 class="section-title">Get Splitway for Mac</h2>
 <p class="section-lead" style="margin-inline:auto">Free, open source and private by design.</p>
 <div class="actions">
 <a class="button button-primary" href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg">Download for Mac</a>
