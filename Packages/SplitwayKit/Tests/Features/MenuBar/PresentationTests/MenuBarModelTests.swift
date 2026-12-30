@@ -25,6 +25,42 @@ struct MenuBarModelTests {
     }
 
     @Test
+    func showsAllActiveVPNsAndDisconnectsThemTogetherOnlyOnQuit() async throws {
+        let environment = MenuBarTestEnvironment(quitAnswer: .disconnectAndQuit)
+        let apps = try await environment.storeTunnel(
+            named: "Browser", routingPolicy: RoutingPolicy(mode: .selectedApplications(ApplicationSelection([]))))
+        let primary = try await environment.storeTunnel(named: "Office")
+        await environment.tunnels.load()
+        let connected = ConnectionState.connected(since: MenuBarTestEnvironment.connectedSince)
+        environment.tunnels.apply(
+            SlotState(tunnelID: primary.id, connection: connected, additionalConnections: [apps.id: connected]))
+
+        #expect(environment.model.items.map(\.isActive) == [true, true])
+        #expect(environment.model.activeTunnel?.id == primary.id)
+        #expect(environment.model.activeTunnels.map(\.id) == [apps.id, primary.id])
+        #expect(environment.model.items.map(\.routingMode) == [.selectedApplications, .allTraffic])
+        await environment.model.quit()
+
+        #expect(environment.confirmation.askedTunnelNames == ["Browser", "Office"])
+        #expect(await environment.controller.operations == [.stop])
+        #expect(environment.lifecycle.isTerminated)
+    }
+
+    @Test
+    func bringsAnApplicationConflictFromTheMenuToTheMainWindow() async throws {
+        let controller = FakeSystemTunnelController(installFailure: .applicationConflict)
+        let environment = MenuBarTestEnvironment(controller: controller)
+        let office = try await environment.storeTunnel(named: "Office")
+        await environment.tunnels.load()
+        environment.tunnels.apply(SlotState(tunnelID: office.id, connection: .disconnected))
+
+        await environment.model.select(try environment.item(named: "Office"))
+
+        #expect(environment.tunnels.alert == .connection(.applicationConflict, tunnel: office.id))
+        #expect(environment.model.isMainWindowRequested)
+    }
+
+    @Test
     func showsTheRoutingModeOfTheActiveTunnel() async throws {
         let environment = MenuBarTestEnvironment()
         let office = try await environment.storeTunnel(named: "Office")
@@ -78,12 +114,13 @@ struct MenuBarModelTests {
         let controller = FakeSystemTunnelController(status: .connected(since: MenuBarTestEnvironment.connectedSince))
         let environment = MenuBarTestEnvironment(controller: controller)
         let office = try await environment.storeTunnel(named: "Office")
+        try await controller.install(office)
         await environment.tunnels.load()
         environment.connect(office)
 
         await environment.model.select(try environment.item(named: "Office"))
 
-        #expect(await environment.controller.operations == [.stop])
+        #expect(await environment.controller.operations == [.install(office.id), .stop])
     }
 
     @Test

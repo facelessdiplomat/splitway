@@ -7,6 +7,21 @@ import TunnelConfigurationTestSupport
 @Suite
 struct ConfigurationIssueMessageTests {
     private static let messagesByIssue: [(ConfigurationIssueKind, String)] = [
+        (.invalidOutlineKey, "Use a static Outline access key (ss://) with a supported AEAD cipher."),
+        (
+            .invalidOpenVPNProfile,
+            "OpenVPN needs a remote, inline CA and one control key (tls-auth, tls-crypt or tls-crypt-v2)."
+        ),
+        (
+            .unsupportedOpenVPNDirective,
+            "Unsupported OpenVPN option. Use a self-contained TUN profile with AEAD and no scripts."
+        ),
+        (.missingOpenVPNLogin, "Enter your OpenVPN username and password."),
+        (.additionalOpenVPNRemotes, "Splitway uses only the first OpenVPN server."),
+        (
+            .openVPNRoutingOverride,
+            "Splitway uses its own routing rules and DNS from the server or the default resolvers."
+        ),
         (.configurationTooLarge, "The configuration is too large."),
         (.malformedLine, "This line is not a section, a key with a value or a comment."),
         (.keyOutsideSection("Address"), "Address is outside any section."),

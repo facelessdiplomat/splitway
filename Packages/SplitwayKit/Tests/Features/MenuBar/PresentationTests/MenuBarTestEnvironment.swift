@@ -34,8 +34,8 @@ final class ScriptedQuitConfirmation: QuitConfirmation {
         self.answer = answer
     }
 
-    func decision(forActiveTunnelNamed name: String) async -> QuitDecision {
-        askedTunnelNames.append(name)
+    func decision(forActiveTunnelsNamed names: [String]) async -> QuitDecision {
+        askedTunnelNames.append(contentsOf: names)
         return answer
     }
 }

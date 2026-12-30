@@ -15,11 +15,17 @@ public struct LoadActiveTunnelUseCase: Sendable {
         guard let slot = try? TunnelProviderConfigurationCodec.configuration(from: providerConfiguration) else {
             throw .configurationUnavailable
         }
+        return try await execute(configuration: slot)
+    }
+
+    public func execute(
+        configuration slot: TunnelProviderConfiguration
+    ) async throws(PacketTunnelError) -> ActiveTunnel {
         guard let text = try? await secrets.loadConfigurationText(for: slot.tunnelID),
-            let configuration = WgQuickConfigurationParser.parse(text).configuration
+            let profile = TunnelProfile.parse(text).profile
         else {
             throw .configurationUnavailable
         }
-        return ActiveTunnel(id: slot.tunnelID, configuration: configuration, routingPolicy: slot.routingPolicy)
+        return ActiveTunnel(id: slot.tunnelID, profile: profile, routingPolicy: slot.routingPolicy)
     }
 }

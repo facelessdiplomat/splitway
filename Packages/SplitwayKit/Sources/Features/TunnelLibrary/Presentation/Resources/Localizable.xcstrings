@@ -191,6 +191,16 @@
         }
       }
     },
+    "Direct connection" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напрямую"
+          }
+        }
+      }
+    },
     "Disconnect" : {
       "localizations" : {
         "ru" : {
@@ -271,12 +281,12 @@
         }
       }
     },
-    "Export private keys?" : {
+    "Export keys and passwords?" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Экспортировать приватные ключи?"
+            "value" : "Экспортировать ключи и пароли?"
           }
         }
       }
@@ -307,6 +317,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Импортируйте конфигурацию WireGuard, чтобы начать."
+          }
+        }
+      }
+    },
+    "Import a WireGuard or OpenVPN profile, or paste an Outline access key." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Импортируйте конфигурацию WireGuard или OpenVPN либо вставьте ключ доступа Outline."
           }
         }
       }
@@ -407,6 +427,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пир"
+          }
+        }
+      }
+    },
+    "Protocol" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Протокол"
           }
         }
       }
@@ -611,12 +641,12 @@
         }
       }
     },
-    "The exported file contains private keys. Anyone who gets it can connect as you. Keep it safe." : {
+    "The file may contain keys and passwords. Anyone who gets it can connect as you. Keep it safe." : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "В экспортированном файле есть приватные ключи. Любой, у кого он окажется, сможет подключаться от вашего имени. Храните его в надёжном месте."
+            "value" : "В файл могут попасть ключи и пароли. Любой, у кого он окажется, сможет подключаться от вашего имени. Храните его в надёжном месте."
           }
         }
       }
@@ -707,6 +737,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Туннели"
+          }
+        }
+      }
+    },
+    "Unassigned apps" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приложения без назначения"
           }
         }
       }

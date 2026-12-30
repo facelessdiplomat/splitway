@@ -4,7 +4,7 @@
 |---|---|
 | Статус | готово для сборки разработки: доставка по XPC, System Keychain и запуск туннеля из него проверены в тестовой ВМ (M0-12) и на Mac владельца с включённым SIP (2026-11-01); песочница приложения проверена в ВМ (SP-10), подпись Developer ID — на нотаризованном DMG (M8-03) |
 | Платформы | macOS |
-| Задачи | M2-12, SP-5 |
+| Задачи | M2-12, SP-5, [M10-03](ConcurrentProfiles.md) (D-57) |
 | Таргеты | `SecretDelivery`, `SecretDeliveryInfrastructure`, `SecretDeliveryTestSupport` |
 
 ## Назначение
@@ -26,7 +26,8 @@
 - **Кодек.** `SecretDeliveryCodec` кодирует сообщения и ответы в JSON-конверт со `schemaVersion` (сейчас 1). Сначала читается версия, и чужая версия — `unsupportedSchemaVersion`. Нехватка полей или не тот вид сообщения — `malformed`.
 - **Приложение.**
   - `MirroredTunnelSecretStore` реализует `TunnelSecretStore`: читает и пишет свою копию (Keychain пользователя) и после каждой записи или удаления передаёт то же самое в расширение через порт `ExtensionSecretChannel`. Недоступное расширение не ломает сохранение: ошибка уходит в `reportDeliveryFailure`, то есть в журнал.
-  - `SecretDeliveringTunnelController` оборачивает `SystemTunnelController`: перед установкой туннеля в слот `DeliverTunnelSecretUseCase` отправляет расширению текущую копию. Если расширение недоступно — `ConnectionFailure.extensionUnavailable` и слот не меняется; нет своей копии — `configurationUnavailable`; расширение не смогло сохранить — `unknown`. Остальные вызовы проходят насквозь.
+  - `SecretDeliveringTunnelController` оборачивает каждый `SystemTunnelController` на Mac. Перед установкой слота и перед добавлением профиля в работающий прокси `prepareAdditionalProfile` вызывает `DeliverTunnelSecretUseCase` для нужного id. Команда `addProfile` уходит только после подтверждения записи секрета. При недоступности расширения возвращается `ConnectionFailure.extensionUnavailable`, при отсутствии своей копии — `configurationUnavailable`, при отказе записи — `unknown`.
+  - Системный слот, сообщения [ProviderMessaging](ProviderMessaging.md) и сохранённый состав группы не содержат текстов профилей. При восстановлении группы расширение загружает каждый секрет по id из System Keychain.
 - **Расширение.** `SecretDeliveryRequestHandler(store:)` разбирает запрос, применяет его к своему `ErasableTunnelSecretStore` (порт `TunnelLibrary`: `TunnelSecretStore` и удаление всех записей) и отвечает. Неразборчивый запрос и чужая версия получают отказ, а не тишину.
 
 **Адаптеры macOS** (`SecretDeliveryInfrastructure`):
@@ -35,7 +36,7 @@
 - `SecretDeliveryListener` слушает Mach-сервис расширения (или анонимную конечную точку в тестах), ставит `setConnectionCodeSigningRequirement` и отдаёт каждому соединению `SecretDeliveryRequestReceiver` поверх `SecretDeliveryRequestHandler`.
 - `SystemKeychainSecretStore` хранит generic password в System Keychain (`kSecUseDataProtectionKeychain = false`): service `Splitway tunnel configuration`, account — UUID туннеля. Вызовы `SecItem` идут на своей очереди: файловый Keychain читается в процессе. Запись заменяет элемент: `SystemKeychainReplacement` сначала удаляет старый, потом добавляет новый, поэтому ACL нового элемента всегда принадлежит работающему расширению.
 
-**Сборка.** Приложение macOS (`AppTunnelServices`) отдаёт библиотеке туннелей `MirroredTunnelSecretStore` над `KeychainTunnelSecretStore`, а подключению — `SecretDeliveringTunnelController` вокруг контроллера слота. Имя Mach-сервиса оно читает из `SplitwayExtensionMachServiceName` своего `Info.plist`. В имени — номер сборки: `…splitway.network-extension.$(CURRENT_PROJECT_VERSION)`, одинаковый у приложения и расширения одной сборки. Расширение (`ExtensionSecretDelivery` в `main.swift`) берёт Mach-сервис, Team ID и bundle ID клиента из своего `Info.plist` и запускает слушатель до `dispatchMain()`; провайдер пакетного туннеля читает конфигурацию из того же `SystemKeychainSecretStore`.
+**Сборка.** Приложение macOS (`AppTunnelServices`) отдаёт библиотеке туннелей `MirroredTunnelSecretStore` над `KeychainTunnelSecretStore`, а подключению — `SecretDeliveringTunnelController` вокруг контроллера каждого слота. Имя Mach-сервиса оно читает из `SplitwayExtensionMachServiceName` своего `Info.plist`. В имени — номер сборки: `…splitway.network-extension.$(CURRENT_PROJECT_VERSION)`, одинаковый у приложения и расширения одной сборки. Расширение (`ExtensionSecretDelivery` в `main.swift`) берёт Mach-сервис, Team ID и bundle ID клиента из своего `Info.plist` и запускает слушатель до `dispatchMain()`; оба провайдера читают конфигурации из того же `SystemKeychainSecretStore`.
 
 ## Публичный API
 
@@ -43,7 +44,7 @@
 
 ## Решения
 
-- Своя копия в Keychain пользователя остаётся источником истины. Копия расширения — производная, её обновляют каждое сохранение и каждая установка туннеля в слот.
+- Своя копия в Keychain пользователя остаётся источником истины. Копия расширения — производная, её обновляют каждое сохранение и каждая активация профиля, в том числе добавление к работающей группе.
 - Сообщения — один `Data`-конверт с версией, а не набор методов `@objc`-протокола XPC. Протокол меняется без смены интерфейса XPC, а старое расширение честно отвечает `unsupportedSchemaVersion`.
 - Ответ проверяет `requireSuccess()` из Core, поэтому XPC-адаптер и петлевой фейк ведут себя одинаково.
 - Доставка встроена в контроллер слота, а не в сценарий активации: `TunnelConnection` ничего не знает о секретах.
@@ -75,14 +76,14 @@
 ## Тесты
 
 - Кодек разбирает `.removeAll`, обработчик расширения на него стирает все секреты (M6-02). На тестовой ВМ после удаления Splitway секрета в System Keychain нет (2026-11-01).
-26 тестов в `SecretDeliveryTests`:
+В `SecretDeliveryTests` проверены следующие сценарии.
 
 - требование к клиенту: строка для нашей команды и приложения, отказ для неверного Team ID (длина, регистр, кавычки, пробелы) и bundle ID, который мог бы изменить требование;
 - кодек: сообщения и ответы туда и обратно, чужая версия схемы, неразборчивые данные, текст конфигурации не виден в описаниях;
 - зеркало: запись в обе копии, сохранение без расширения с отчётом об ошибке, удаление из обеих копий, чтение только своей копии, сценарий «изменили туннель → копия в расширении обновлена» через `CreateTunnelUseCase` и `UpdateTunnelUseCase`;
 - доставка перед активацией: текущая копия, недоступное расширение, нет своей копии, расширение не смогло сохранить;
 - обработчик расширения: сохранение, удаление, неразборчивый запрос и чужая версия, сбой хранилища;
-- контроллер с доставкой: секрет приходит до установки, недоступное расширение не меняет слот, нет своей копии, остальные вызовы проходят насквозь.
+- контроллер с доставкой передаёт секрет до установки слота, в том числе большой профиль OpenVPN. Секрет дополнительного профиля доставляется без переустановки слота. При недоступности расширения слот не меняется.
 
 8 тестов в `SecretDeliveryInfrastructureTests`:
 
@@ -105,3 +106,4 @@
 | 2026-11-03 | Адаптеры и их тесты собираются без `#if os(macOS)`: iOS убрана | M8-02 |
 | 2026-11-03 | Требование к клиенту снова принимает только подпись нашей команды: выпуск идёт с Developer ID (D-48), ветка App Store убрана | M8-03 |
 | 2026-11-03 | Запись в System Keychain заменяет элемент: после перехода со сборки разработки на Developer ID конфигурация снова читается | M8-03 |
+| 2026-12-30 | Доставка секрета дополнительного профиля без переустановки слота | M10-03 |

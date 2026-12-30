@@ -151,12 +151,52 @@
         }
       }
     },
+    "Enter your OpenVPN username and password." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введите имя пользователя и пароль OpenVPN."
+          }
+        }
+      }
+    },
     "Line %lld" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Строка %lld"
+          }
+        }
+      }
+    },
+    "OpenVPN needs a remote, inline CA and one control key (tls-auth, tls-crypt or tls-crypt-v2)." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для OpenVPN укажите сервер (remote), встроенный сертификат CA и один ключ (tls-auth, tls-crypt или tls-crypt-v2)."
+          }
+        }
+      }
+    },
+    "Splitway uses its own routing rules and DNS from the server or the default resolvers." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Splitway применяет свои правила маршрутизации и использует DNS-серверы VPN или серверы по умолчанию."
+          }
+        }
+      }
+    },
+    "Splitway uses only the first OpenVPN server." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Splitway использует только первый сервер OpenVPN."
           }
         }
       }
@@ -277,6 +317,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Неизвестная секция [%@]."
+          }
+        }
+      }
+    },
+    "Unsupported OpenVPN option. Use a self-contained TUN profile with AEAD and no scripts." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Параметр OpenVPN не поддерживается. Используйте профиль TUN с AEAD без внешних файлов и скриптов."
+          }
+        }
+      }
+    },
+    "Use a static Outline access key (ss://) with a supported AEAD cipher." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Укажите статический ключ доступа Outline (ss://) с поддерживаемым шифром AEAD."
           }
         }
       }

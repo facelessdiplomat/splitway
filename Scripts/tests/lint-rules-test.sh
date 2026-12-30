@@ -82,6 +82,14 @@ expect_fixture_path Packages/SplitwayKit/Tests/Fixtures/wg-quick/minimal.conf
 expect_fixture_path Scripts/LintFixtures/Secrets/LeakedKey.txt
 expect_regular_path Scripts/test-tunnel/prague.conf
 expect_regular_path docs/FixturesGuide.md
+for file in vpn.conf VPN.OVPN production.ovpn profile.ss profile.SS; do
+    if ! is_tunnel_configuration "$file"; then
+        record_failure "expected $file to be detected as a tunnel configuration"
+    fi
+done
+if is_tunnel_configuration "profile.ss.swift"; then
+    record_failure "expected profile.ss.swift to be treated as source code"
+fi
 
 if ((failures > 0)); then
     printf '%d lint rule checks failed\n' "$failures" >&2

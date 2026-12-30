@@ -26,6 +26,18 @@ struct TunnelProviderConfigurationCodecTests {
     }
 
     @Test
+    func distinguishesFreshActivationsFromUnversionedSlots() throws {
+        let original = TunnelProviderConfiguration(tunnelID: TunnelIdentifier(), routingPolicy: .default)
+        let slot = try TunnelProviderConfigurationCodec.dictionary(for: original)
+        #expect(try TunnelProviderConfigurationCodec.configuration(from: slot).activationID == nil)
+        let activated = TunnelProviderConfiguration(
+            tunnelID: original.tunnelID, routingPolicy: .default, activationID: UUID())
+        let updated = try TunnelProviderConfigurationCodec.dictionary(for: activated)
+
+        #expect(try TunnelProviderConfigurationCodec.configuration(from: updated) == activated)
+    }
+
+    @Test
     func reportsASlotWithoutConfiguration() {
         #expect(throws: TunnelProviderConfigurationError.missing) {
             try TunnelProviderConfigurationCodec.configuration(from: nil)

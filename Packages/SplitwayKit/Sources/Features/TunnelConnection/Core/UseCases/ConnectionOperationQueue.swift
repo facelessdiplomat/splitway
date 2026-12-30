@@ -2,6 +2,12 @@ actor ConnectionOperationQueue {
     private var isOperationRunning = false
     private var waitingOperations: [CheckedContinuation<Void, Never>] = []
 
+    func perform(_ operation: @Sendable () async throws(ConnectionFailure) -> Void) async throws(ConnectionFailure) {
+        await enter()
+        defer { leave() }
+        try await operation()
+    }
+
     func enter() async {
         guard isOperationRunning else {
             isOperationRunning = true

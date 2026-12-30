@@ -11,37 +11,25 @@ struct TunnelEditorView: View {
             Section {
                 DraftFieldRow(model: model, field: .name, title: Text("Name", bundle: .module), example: "")
             }
+            #if os(macOS)
+                ProfileSection(model: model)
+            #endif
             switch model.mode {
             case .form:
-                InterfaceSection(model: model, copyToClipboard: copyToClipboard)
-                RoutingSection(
-                    model: model.routing,
-                    excludesPrivateNetworks: excludesPrivateNetworks,
-                    chooseApplications: chooseApplications,
-                    chooseServices: chooseServices
-                )
-                ForEach(model.draft.peers) { peer in
-                    PeerSection(model: model, peer: peer)
-                }
-                Section {
-                    Button {
-                        model.addPeer()
-                    } label: {
-                        Label {
-                            Text("Add peer", bundle: .module)
-                        } icon: {
-                            Image(systemName: "plus")
-                        }
-                    }
+                if model.usesWireGuardForm {
+                    InterfaceSection(model: model, copyToClipboard: copyToClipboard)
                 }
             case .text:
                 TunnelTextSection(model: model)
-                RoutingSection(
-                    model: model.routing,
-                    excludesPrivateNetworks: nil,
-                    chooseApplications: chooseApplications,
-                    chooseServices: chooseServices
-                )
+            }
+            RoutingSection(
+                model: model.routing,
+                excludesPrivateNetworks: model.mode == .form ? excludesPrivateNetworks : nil,
+                chooseApplications: chooseApplications,
+                chooseServices: chooseServices
+            )
+            if model.mode == .form && model.usesWireGuardForm {
+                peers
             }
         }
         .formStyle(.grouped)
@@ -53,6 +41,24 @@ struct TunnelEditorView: View {
         .modifier(TunnelEditorFailureAlert(model: model))
         .modifier(ApplicationPickerSheet(model: model))
         .modifier(ServicePickerSheet(model: model))
+    }
+
+    @ViewBuilder
+    private var peers: some View {
+        ForEach(model.draft.peers) { peer in
+            PeerSection(model: model, peer: peer)
+        }
+        Section {
+            Button {
+                model.addPeer()
+            } label: {
+                Label {
+                    Text("Add peer", bundle: .module)
+                } icon: {
+                    Image(systemName: "plus")
+                }
+            }
+        }
     }
 
     private var chooseApplications: (@MainActor () -> Void)? {

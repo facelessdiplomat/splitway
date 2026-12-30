@@ -4,7 +4,6 @@ import TunnelLibrary
 public struct TunnelEditorActions: Sendable {
     let createTunnel: CreateTunnelUseCase
     let updateTunnel: UpdateTunnelUseCase
-    let renameTunnel: RenameTunnelUseCase
     let activityProbe: any TunnelActivityProbe
     let activateTunnel: ActivateTunnelUseCase
     let deactivateTunnel: DeactivateTunnelUseCase
@@ -13,7 +12,6 @@ public struct TunnelEditorActions: Sendable {
     public init(
         createTunnel: CreateTunnelUseCase,
         updateTunnel: UpdateTunnelUseCase,
-        renameTunnel: RenameTunnelUseCase,
         activityProbe: any TunnelActivityProbe,
         activateTunnel: ActivateTunnelUseCase,
         deactivateTunnel: DeactivateTunnelUseCase,
@@ -21,7 +19,6 @@ public struct TunnelEditorActions: Sendable {
     ) {
         self.createTunnel = createTunnel
         self.updateTunnel = updateTunnel
-        self.renameTunnel = renameTunnel
         self.activityProbe = activityProbe
         self.activateTunnel = activateTunnel
         self.deactivateTunnel = deactivateTunnel

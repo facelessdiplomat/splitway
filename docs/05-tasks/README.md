@@ -14,6 +14,7 @@
 | M7 | [M7-release.md](M7-release.md) | Безопасность, производительность, тесты утечек, выпуск | все |
 | M8 | [M8-open-source.md](M8-open-source.md) | Только macOS, открытый код под GPL-3.0, DMG в GitHub Releases, сайт на GitHub Pages, CI на GitHub Actions (снят решением D-54) | macOS |
 | M9 | [M9-ios-personal-build.md](M9-ios-personal-build.md) | iOS и iPadOS для своих устройств: сборка из Xcode, «Весь трафик» и «Только выбранные сервисы» из тега `ios-final` | iOS, iPadOS |
+| M10 | [M10-macos-protocols.md](M10-macos-protocols.md) | OpenVPN, Outline и одновременная работа основного VPN и профилей приложений | macOS |
 
 ## Что нужно от владельца
 

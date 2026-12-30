@@ -41,6 +41,34 @@ struct SecretDeliveryRequestHandlerTests {
         #expect(await store.texts.isEmpty)
     }
 
+    @Test
+    func erasesExtensionDataOnlyWhenRemovingAllSecrets() async throws {
+        let store = InMemoryTunnelSecretStore(texts: [Self.tunnel: "secret"])
+        let snapshots = InMemoryTunnelSecretStore(texts: [Self.tunnel: "snapshot"])
+        let handler = SecretDeliveryRequestHandler(store: store) {
+            try await snapshots.deleteAllConfigurationTexts()
+        }
+
+        _ = await handler.reply(to: SecretDeliveryCodec.data(for: .remove(tunnel: Self.tunnel)))
+        #expect(await snapshots.texts[Self.tunnel] == "snapshot")
+
+        let reply = await handler.reply(to: SecretDeliveryCodec.data(for: .removeAll))
+        #expect(try SecretDeliveryCodec.reply(from: reply) == .done)
+        #expect(await snapshots.texts.isEmpty)
+    }
+
+    @Test
+    func reportsFailedExtensionCleanupAndStillErasesSecrets() async throws {
+        let store = InMemoryTunnelSecretStore(texts: [Self.tunnel: "secret"])
+        let handler = SecretDeliveryRequestHandler(store: store) {
+            throw TunnelStorageError.unavailable
+        }
+
+        let reply = await handler.reply(to: SecretDeliveryCodec.data(for: .removeAll))
+        #expect(try SecretDeliveryCodec.reply(from: reply) == .failed(.storageUnavailable))
+        #expect(await store.texts.isEmpty)
+    }
+
     @Test(arguments: [
         (#"not json"#, SecretDeliveryFailure.malformedMessage),
         (#"{"schemaVersion":7,"kind":"remove"}"#, SecretDeliveryFailure.unsupportedSchemaVersion),

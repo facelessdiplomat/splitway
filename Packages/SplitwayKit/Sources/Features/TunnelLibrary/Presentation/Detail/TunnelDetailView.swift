@@ -1,14 +1,12 @@
 import AppRoutingPresentation
 import DesignSystemPresentation
 import SwiftUI
-import TunnelConnection
 import TunnelConnectionPresentation
 
 struct TunnelDetailView: View {
     let row: TunnelRow
-    let peers: [PeerStatisticsRow]
-    let statisticsProblem: RuntimeStatisticsError?
-    let hasUnansweredFirstHandshake: Bool
+    let primaryName: String?
+    let model: TunnelDetailModel?
     let toggleConnection: @MainActor () -> Void
 
     var body: some View {
@@ -26,15 +24,38 @@ struct TunnelDetailView: View {
                 if let connectedSince = row.status.connectedSince {
                     KeyValueRow(Text("Connected for", bundle: .module), value: Text(connectedSince, style: .timer))
                 }
+                #if os(macOS)
+                    if let protocolName = row.protocolName {
+                        KeyValueRow(Text("Protocol", bundle: .module), value: Text(verbatim: protocolName))
+                    }
+                    if let endpoint = row.serverEndpoint {
+                        KeyValueRow(
+                            Text("Endpoint", bundle: .module),
+                            value: Text(verbatim: endpoint),
+                            usesMonospacedValue: true
+                        )
+                    }
+                #endif
                 if let routingMode = row.routingMode {
                     KeyValueRow(Text("Routing", bundle: .module), value: routingMode.title)
                 }
+                #if os(macOS)
+                    if row.routingMode == .selectedApplications {
+                        KeyValueRow(Text("Unassigned apps", bundle: .module), value: unassignedAppsRoute)
+                    }
+                #endif
+                if let activity = model?.tunnelActivity {
+                    TrafficRows(received: activity.receivedByteCount, sent: activity.transmittedByteCount)
+                }
             } footer: {
-                if statisticsProblem != nil {
+                #if os(macOS)
+                    row.routingMode?.routingExplanation
+                #endif
+                if model?.statisticsProblem != nil {
                     Text("Statistics are unavailable right now.", bundle: .module)
                 }
             }
-            if hasUnansweredFirstHandshake {
+            if model?.hasUnansweredFirstHandshake == true {
                 Section {
                     UnansweredHandshakeWarning()
                 }
@@ -67,11 +88,16 @@ struct TunnelDetailView: View {
                     Text("Services through the tunnel", bundle: .module)
                 }
             }
-            ForEach(peers) { peer in
+            ForEach(model?.peers ?? []) { peer in
                 PeerStatisticsSection(peer: peer)
             }
         }
         .formStyle(.grouped)
         .navigationTitle(Text(verbatim: row.name))
+    }
+
+    private var unassignedAppsRoute: Text {
+        guard let primaryName else { return Text("Direct connection", bundle: .module) }
+        return Text(verbatim: primaryName)
     }
 }

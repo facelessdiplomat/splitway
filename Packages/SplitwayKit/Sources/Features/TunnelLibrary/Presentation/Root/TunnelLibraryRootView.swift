@@ -80,7 +80,9 @@ public struct TunnelLibraryRootView: View {
     private var detail: some View {
         if let id = selection, let row = model.row(withID: id) {
             if let tunnel = model.tunnel(withID: id) {
-                TunnelDetailScreen(tunnel: tunnel, row: row, statistics: statistics) {
+                TunnelDetailScreen(
+                    tunnel: tunnel, row: row, primaryName: model.activePrimary?.name, statistics: statistics
+                ) {
                     toggleConnection(of: row)
                 }
                 .id(tunnel)
@@ -98,7 +100,7 @@ public struct TunnelLibraryRootView: View {
                     }
                 }
             } else {
-                TunnelDetailView(row: row, peers: [], statisticsProblem: nil, hasUnansweredFirstHandshake: false) {
+                TunnelDetailView(row: row, primaryName: nil, model: nil) {
                     toggleConnection(of: row)
                 }
             }

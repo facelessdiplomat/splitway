@@ -17,6 +17,7 @@ struct TunnelEditorToolbar: ToolbarContent {
         ToolbarItem(placement: .principal) {
             Picker(selection: mode) {
                 Text("Form", bundle: .module).tag(TunnelEditorMode.form)
+                    .disabled(!model.canShowForm)
                 Text("Text", bundle: .module).tag(TunnelEditorMode.text)
             } label: {
                 Text("Editing mode", bundle: .module)

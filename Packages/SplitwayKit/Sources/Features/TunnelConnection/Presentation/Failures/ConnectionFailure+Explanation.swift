@@ -28,7 +28,7 @@ extension ConnectionFailure {
             ConnectionFailureExplanation(
                 title: .moduleResource("The tunnel didn’t start"),
                 message: .moduleResource(
-                    "The system refused to start the tunnel. Make sure no other VPN is connecting."
+                    "The system refused to start the tunnel. Check the VPN settings and try again."
                 ),
                 suggestedAction: .none
             )
@@ -44,7 +44,7 @@ extension ConnectionFailure {
             ConnectionFailureExplanation(
                 title: .moduleResource("Routing mode not supported yet"),
                 message: .moduleResource(
-                    "Only All traffic works in this version. Choose it in the tunnel’s routing settings."
+                    "Choose a routing mode supported by this tunnel on this device."
                 ),
                 suggestedAction: .editTunnel
             )
@@ -66,6 +66,14 @@ extension ConnectionFailure {
 
     private var tunnelExplanation: ConnectionFailureExplanation {
         switch self {
+        case .applicationConflict:
+            ConnectionFailureExplanation(
+                title: .moduleResource("App already assigned"),
+                message: .moduleResource(
+                    "A selected app already uses another VPN. Remove the app here or disconnect that VPN."
+                ),
+                suggestedAction: .editTunnel
+            )
         case .networkSettingsRejected:
             ConnectionFailureExplanation(
                 title: .moduleResource("Network settings rejected"),
@@ -78,7 +86,7 @@ extension ConnectionFailure {
             ConnectionFailureExplanation(
                 title: .moduleResource("Server not found"),
                 message: .moduleResource(
-                    "The server in Endpoint couldn’t be found. Check the endpoint and your connection."
+                    "The VPN server couldn’t be found. Check its address and your internet connection."
                 ),
                 suggestedAction: .editTunnel
             )
@@ -86,14 +94,14 @@ extension ConnectionFailure {
             ConnectionFailureExplanation(
                 title: .moduleResource("Configuration rejected"),
                 message: .moduleResource(
-                    "WireGuard couldn’t use this configuration. Check the keys and the allowed IPs."
+                    "Splitway couldn’t use this configuration. Check the server, keys and sign-in details."
                 ),
                 suggestedAction: .editTunnel
             )
         case .engineFailed:
             ConnectionFailureExplanation(
                 title: .moduleResource("The tunnel stopped"),
-                message: .moduleResource("WireGuard stopped unexpectedly. Try connecting again."),
+                message: .moduleResource("The VPN connection stopped unexpectedly. Try connecting again."),
                 suggestedAction: .none
             )
         default:

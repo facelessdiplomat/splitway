@@ -1,12 +1,12 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%@: %@": {
+    "%@ · %@": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@: %@"
+            "value": "%@ · %@"
           }
         }
       }
@@ -107,6 +107,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Splitway, туннель отключён"
+          }
+        }
+      }
+    },
+    "Unassigned apps connect directly.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Приложения без назначения подключаются напрямую."
           }
         }
       }

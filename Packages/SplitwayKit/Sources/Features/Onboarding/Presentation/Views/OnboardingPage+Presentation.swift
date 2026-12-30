@@ -32,7 +32,7 @@ extension OnboardingPage {
     private var welcomeMessage: Text {
         #if os(macOS)
             Text(
-                "Import your WireGuard tunnel and choose which apps use it. Everything else stays direct.",
+                "Set a primary VPN for all traffic and choose other VPNs for specific apps.",
                 bundle: .module)
         #else
             Text(

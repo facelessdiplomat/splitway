@@ -19,6 +19,7 @@ final class TunnelEditorTestEnvironment {
     let secrets = InMemoryTunnelSecretStore()
     let controller: FakeSystemTunnelController
     let messenger: RecordingProviderMessenger
+    var applications: ApplicationConnections?
     private(set) var savedTunnels: [Tunnel] = []
 
     init(
@@ -30,15 +31,14 @@ final class TunnelEditorTestEnvironment {
     }
 
     var actions: TunnelEditorActions {
-        let coordinator = ConnectionCoordinator(controller: controller)
+        let coordinator = ConnectionCoordinator(controller: controller, applications: applications)
         return TunnelEditorActions(
             createTunnel: CreateTunnelUseCase(records: records, secrets: secrets),
             updateTunnel: UpdateTunnelUseCase(records: records, secrets: secrets),
-            renameTunnel: RenameTunnelUseCase(records: records),
             activityProbe: ConnectionActivityProbe(controller: controller, coordinator: coordinator),
             activateTunnel: ActivateTunnelUseCase(coordinator: coordinator),
             deactivateTunnel: DeactivateTunnelUseCase(coordinator: coordinator),
-            applyRoutingPolicy: ApplyRoutingPolicyUseCase(messenger: messenger)
+            applyRoutingPolicy: ApplyRoutingPolicyUseCase(messenger: messenger, applications: applications)
         )
     }
 

@@ -14,8 +14,8 @@ struct TransparentProxyComposition: Sendable {
     private static let fallbackSubsystem = "Splitway.TransparentProxy"
     private static let maintenanceInterval = Duration.seconds(5)
 
-    let session: TransparentProxySession
-    let loadActiveTunnel: LoadActiveTunnelUseCase
+    let group: TransparentProxyGroup
+    let handler: TransparentProxyMessageHandler
     let messageDispatcher: ProviderMessageDispatcher<TransparentProxyMessageHandler>
     let log: LogRecorder
 
@@ -25,16 +25,32 @@ struct TransparentProxyComposition: Sendable {
             store: RotatingFileLogStore(directory: PacketTunnelComposition.logDirectory(in: bundle)),
             systemLog: OSLogWriter(subsystem: bundle.bundleIdentifier ?? Self.fallbackSubsystem, category: "Proxy")
         )
-        session = TransparentProxySession(
+        let resolver = SourceApplicationResolver(
+            reader: SecurityCodeIdentityReader(), ancestry: KernelProcessAncestryReader())
+        let attribution = SuspiciousAttributionMonitor(log: SuspiciousAttributionLogRecorder(log: log))
+        group = TransparentProxyGroup {
+            Self.session(resolver: resolver, attribution: attribution)
+        }
+        handler = TransparentProxyMessageHandler(
+            group: group,
+            loadActiveTunnel: LoadActiveTunnelUseCase(secrets: SystemKeychainSecretStore()),
+            store: FileProxyProfileStore()
+        )
+        messageDispatcher = ProviderMessageDispatcher(handler: handler)
+    }
+
+    private static func session(
+        resolver: SourceApplicationResolver, attribution: SuspiciousAttributionMonitor
+    ) -> TransparentProxySession {
+        TransparentProxySession(
             starter: TransparentProxyStarter(
                 engine: TunnelCoreUserspaceNetworkEngine(),
                 endpointResolution: ResolveTunnelEndpointsUseCase(resolver: SystemEndpointResolver()),
-                pathMTU: PrimaryInterfaceMTUReader()
+                pathMTU: PrimaryInterfaceMTUReader(), profileEngine: TunnelCoreProfileEngine()
             ),
             router: ProxiedFlowRouter(
-                sourceResolver: SourceApplicationResolver(
-                    reader: SecurityCodeIdentityReader(), ancestry: KernelProcessAncestryReader()),
-                attribution: SuspiciousAttributionMonitor(log: SuspiciousAttributionLogRecorder(log: log)),
+                sourceResolver: resolver,
+                attribution: attribution,
                 environment: RelayEnvironment(
                     targetQueue: DispatchQueue(
                         label: "Splitway.ProxyRelays", qos: .userInitiated, attributes: .concurrent),
@@ -45,7 +61,5 @@ struct TransparentProxyComposition: Sendable {
             ticker: RepeatingTicker(interval: Self.maintenanceInterval),
             clock: SystemWallClock()
         )
-        loadActiveTunnel = LoadActiveTunnelUseCase(secrets: SystemKeychainSecretStore())
-        messageDispatcher = ProviderMessageDispatcher(handler: TransparentProxyMessageHandler(session: session))
     }
 }

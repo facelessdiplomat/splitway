@@ -7,11 +7,12 @@ import TunnelEngine
 
 public final class TransparentProxySession: Sendable {
     private let starter: TransparentProxyStarter
-    private let router: ProxiedFlowRouter
+    let router: ProxiedFlowRouter
     private let pathMonitor: any NetworkPathMonitor
     private let ticker: any Ticker
     private let clock: any WallClock
     private let readinessPolicy: TunnelReadinessPolicy
+    private let generation = Mutex(0)
     private let startedAt = Mutex<Date?>(nil)
     private let observations = Mutex<[Task<Void, Never>]>([])
 
@@ -32,11 +33,20 @@ public final class TransparentProxySession: Sendable {
     }
 
     public func start(_ tunnel: ActiveTunnel) async throws(TransparentProxyError) -> TransparentProxyNetworkPlan {
+        let attempt = generation.withLock { current in current }
         let runtime = try await starter.start(tunnel)
-        let now = clock.now()
-        startedAt.withLock { startedAt in startedAt = now }
-        router.activate(runtime)
-        observe(runtime)
+        let activated = generation.withLock { current in
+            guard current == attempt, !Task.isCancelled, !isRunning else { return false }
+            let now = clock.now()
+            startedAt.withLock { startedAt in startedAt = now }
+            router.activate(runtime)
+            observe(runtime)
+            return true
+        }
+        guard activated else {
+            starter.stop(runtime)
+            throw .notRunning
+        }
         return runtime.plan
     }
 
@@ -62,9 +72,15 @@ public final class TransparentProxySession: Sendable {
         guard let runtime = router.currentRuntime, let start = startedAt.withLock({ startedAt in startedAt }) else {
             return
         }
-        let latestHandshake = (try? runtime.network.runtimeStatistics())?.latestHandshake
-        let readiness = readinessPolicy.readiness(
-            latestHandshake: latestHandshake, startedAt: start, at: moment, carriesIPv6: runtime.carriesIPv6)
+        let statistics = try? runtime.network.runtimeStatistics()
+        let readiness: TunnelReadiness
+        if runtime.configuration != nil {
+            readiness = readinessPolicy.readiness(
+                latestHandshake: statistics?.latestHandshake, startedAt: start,
+                at: moment, carriesIPv6: runtime.carriesIPv6)
+        } else {
+            readiness = statistics == nil ? .unavailable : .ready(carriesIPv6: runtime.carriesIPv6)
+        }
         router.updateReadiness(readiness)
         router.closeIdleRelays(at: moment)
     }
@@ -78,15 +94,17 @@ public final class TransparentProxySession: Sendable {
     }
 
     public func stop() async {
-        let running = observations.withLock { observations in
-            defer { observations = [] }
-            return observations
+        let runtime = generation.withLock { current in
+            current += 1
+            observations.withLock { observations in
+                for observation in observations {
+                    observation.cancel()
+                }
+                observations.removeAll()
+            }
+            return router.deactivate()
         }
-        for observation in running {
-            observation.cancel()
-        }
-        guard let runtime = router.deactivate() else { return }
-        starter.stop(runtime)
+        if let runtime { starter.stop(runtime) }
     }
 
     private func observe(_ runtime: TransparentProxyRuntime) {

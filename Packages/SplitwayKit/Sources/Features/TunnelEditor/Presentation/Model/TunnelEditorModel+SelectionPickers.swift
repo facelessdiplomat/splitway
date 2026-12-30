@@ -29,7 +29,7 @@ extension TunnelEditorModel {
         guard canChooseServices, let servicePickerActions else { return }
         servicePicker = ServicePickerModel(
             selection: routing.serviceSelection,
-            configuration: currentDraft.validation.configuration,
+            configuration: validation.configuration,
             actions: servicePickerActions
         ) { [routing] selection in
             routing.setServices(selection)

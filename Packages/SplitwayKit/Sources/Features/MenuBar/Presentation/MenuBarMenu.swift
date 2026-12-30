@@ -7,8 +7,8 @@ struct MenuBarMenu: View {
 
     var body: some View {
         statusLine
-        if let routingMode = model.activeTunnel?.routingMode {
-            routingMode.title
+        if model.activeTunnel?.routingMode == .selectedApplications {
+            Text("Unassigned apps connect directly.", bundle: .module)
         }
         Divider()
         if model.hasNoTunnels {
@@ -21,7 +21,11 @@ struct MenuBarMenu: View {
         } else {
             ForEach(model.items) { tunnel in
                 Toggle(isOn: selection(of: tunnel)) {
-                    Text(verbatim: tunnel.name)
+                    if let mode = tunnel.routingMode {
+                        Text("\(Text(verbatim: tunnel.name)) · \(mode.title)", bundle: .module)
+                    } else {
+                        Text(verbatim: tunnel.name)
+                    }
                 }
                 .disabled(!tunnel.isSelectable)
             }
@@ -46,8 +50,12 @@ struct MenuBarMenu: View {
     }
 
     @ViewBuilder private var statusLine: some View {
-        if let headline = model.headlineTunnel {
-            Text("\(Text(verbatim: headline.name)): \(headline.status.title)", bundle: .module)
+        if !model.activeTunnels.isEmpty {
+            ForEach(model.activeTunnels) { active in
+                Text("\(Text(verbatim: active.name)) · \(active.status.title)", bundle: .module)
+            }
+        } else if let headline = model.headlineTunnel {
+            Text("\(Text(verbatim: headline.name)) · \(headline.status.title)", bundle: .module)
         } else {
             Text("Not connected", bundle: .module)
         }

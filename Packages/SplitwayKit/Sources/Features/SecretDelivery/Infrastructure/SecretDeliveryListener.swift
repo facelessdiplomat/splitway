@@ -9,10 +9,11 @@ public final class SecretDeliveryListener: NSObject, NSXPCListenerDelegate {
     public init(
         listener: NSXPCListener,
         store: any ErasableTunnelSecretStore,
-        clientRequirement: ClientCodeRequirement?
+        clientRequirement: ClientCodeRequirement?,
+        eraseExtensionData: @escaping @Sendable () async throws -> Void = {}
     ) {
         self.listener = listener
-        handler = SecretDeliveryRequestHandler(store: store)
+        handler = SecretDeliveryRequestHandler(store: store, eraseExtensionData: eraseExtensionData)
         super.init()
         listener.delegate = self
         if let clientRequirement {
@@ -23,12 +24,14 @@ public final class SecretDeliveryListener: NSObject, NSXPCListenerDelegate {
     public convenience init(
         machServiceName: String,
         store: any ErasableTunnelSecretStore,
-        clientRequirement: ClientCodeRequirement
+        clientRequirement: ClientCodeRequirement,
+        eraseExtensionData: @escaping @Sendable () async throws -> Void = {}
     ) {
         self.init(
             listener: NSXPCListener(machServiceName: machServiceName),
             store: store,
-            clientRequirement: clientRequirement
+            clientRequirement: clientRequirement,
+            eraseExtensionData: eraseExtensionData
         )
     }
 

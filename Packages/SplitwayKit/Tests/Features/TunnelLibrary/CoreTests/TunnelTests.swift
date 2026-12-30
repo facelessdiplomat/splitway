@@ -27,7 +27,7 @@ struct TunnelTests {
 
         #expect(changed.id == tunnel.id)
         #expect(changed.name.description == "Prague")
-        #expect(changed.configuration == newConfiguration)
+        #expect(changed.profile == .wireGuard(newConfiguration))
         #expect(changed.routingPolicy == newPolicy)
     }
 

@@ -1,6 +1,6 @@
 # Splitway Privacy Policy
 
-Version of November 3, 2026. Applies to Splitway for Mac.
+December 30, 2026. Applies to Splitway for Mac. Version 1.1 supports WireGuard. The information about OpenVPN, Outline and multiple active VPNs applies to version 1.2 and later.
 
 ## In short
 
@@ -8,19 +8,21 @@ Splitway does not collect data. The app has no accounts, analytics, ads or track
 
 ## What stays on your device
 
-Everything Splitway needs stays on your device:
+Splitway stores the following information locally on your Mac.
 
-- **WireGuard tunnel configurations, including private keys.** They are kept in the keychain and are not synced through iCloud. Splitway's network extension receives a copy of the configuration and keeps it in the system keychain.
-- **Tunnel names and routing settings:** which apps use the tunnel.
+- **VPN profiles.** These include WireGuard private keys and, from version 1.2, OpenVPN certificates, keys and sign-in details or Outline access keys. Splitway stores profiles in Keychain without iCloud sync. Its network extension keeps a copy in the system keychain.
+- **Tunnel names and routing settings**, including which apps use each profile.
 - **Diagnostic log:** connection and disconnection times, errors and tunnel names. Keys are never written to the log. The log takes at most 2 MB, and old entries are deleted automatically.
 - **Crash reports** that the system hands to the app on the device (the latest 20 at most).
 - **Internal settings,** such as whether you have finished the first-run introduction.
 
 ## Network traffic
 
-Splitway is a WireGuard client. The traffic you choose goes to the VPN server named in the tunnel configuration. You or your VPN provider choose and set up that server. The developer of Splitway has nothing to do with it and cannot see your traffic. How data is handled on the server is up to its operator.
+Your routing settings determine which connections go through each VPN server. You or your provider choose the server. Its operator determines how it handles traffic. The developer of Splitway cannot see your traffic.
 
-To send only what you chose through the tunnel, Splitway identifies which app opens a connection. This happens only on the device: addresses, site names and connection lists are neither stored nor sent anywhere.
+Splitway identifies the app that opens a connection on your Mac. It does not send the developer the app’s identity, the sites you visit or a list of your connections.
+
+If you use a hostname for your VPN server, your Mac looks up its address before the tunnel starts. For WireGuard, the profile can specify DNS servers. From version 1.2, OpenVPN uses the DNS servers supplied by the VPN server. If none are usable, Splitway sends DNS queries through the tunnel to 1.1.1.1. Outline also uses 1.1.1.1 through the tunnel. The DNS resolver receives the names you look up.
 
 ## Updates
 
@@ -33,9 +35,9 @@ Splitway checks for new versions by asking GitHub, where its releases are publis
 
 ## When data leaves the device
 
-Apart from the update check described above, Splitway sends nothing by itself. Data leaves the device only when you act, and you choose the recipient:
+You can export or share the following files. You choose who receives them.
 
-- **Tunnel export** — a file with private keys. The app warns you about this before exporting.
+- **Tunnel exports** can include private keys and, from version 1.2, OpenVPN usernames and passwords or Outline access keys. Splitway warns you before export. Keep these files private.
 - **Log export** — a text file.
 - **Crash report** — an archive with the log and system reports that you send through the Share menu.
 
@@ -45,10 +47,10 @@ If "Share With App Developers" is turned on in System Settings, Apple may share 
 
 ## Retention and deletion
 
-Data stays on the device until you delete it:
+You can remove the data stored by Splitway on your Mac.
 
-- deleting a tunnel erases its configuration and keys;
-- Clear Log erases the log;
+- Deleting a tunnel removes its configuration and saved credentials.
+- Clear Log erases the log.
 - Uninstall Splitway… in Settings erases the tunnels with their keys, including the copy in the system keychain, the VPN configurations, the app's data and the network extension. Moving the app to the Trash leaves all of this in place.
 
 The developer has none of your data, so no separate deletion request is needed. If you have sent us a crash report, write to us and we will delete it.

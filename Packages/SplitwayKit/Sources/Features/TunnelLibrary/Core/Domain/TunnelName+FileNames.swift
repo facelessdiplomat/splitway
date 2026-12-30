@@ -1,7 +1,7 @@
 import Foundation
+import TunnelConfiguration
 
 extension TunnelName {
-    private static let configurationFileExtension = "conf"
     private static let pathSeparator: Character = "/"
     private static let extensionSeparator: Character = "."
 
@@ -14,7 +14,7 @@ extension TunnelName {
 
     private static func removingConfigurationExtension(from fileName: String) -> String {
         guard let separatorIndex = fileName.lastIndex(of: extensionSeparator),
-            fileName[fileName.index(after: separatorIndex)...].lowercased() == configurationFileExtension
+            TunnelProfile.fileExtensions.contains(fileName[fileName.index(after: separatorIndex)...].lowercased())
         else { return fileName }
         return String(fileName[..<separatorIndex])
     }

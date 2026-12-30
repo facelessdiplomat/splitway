@@ -5,6 +5,9 @@ import TunnelLibrary
 public struct ImportPreviewRow: Identifiable, Sendable, Equatable {
     public let id: Int
     public let source: ImportSource
+    public let protocolName: String?
+    public let endpoint: String?
+    public let requiresCredentials: Bool
     public let name: String
     public let importName: String?
     public let isSelected: Bool

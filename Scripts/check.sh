@@ -76,6 +76,9 @@ Scripts/tests/lint-rules-test.sh
 step "Git hook checks"
 Scripts/tests/git-hooks-test.sh
 
+step "Release draft checks"
+Scripts/tests/release-test.sh
+
 step "iOS device choice"
 Scripts/tests/ios-devices-test.sh
 

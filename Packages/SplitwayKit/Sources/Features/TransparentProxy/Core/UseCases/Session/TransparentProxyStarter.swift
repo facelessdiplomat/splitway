@@ -8,22 +8,27 @@ public struct TransparentProxyStarter: Sendable {
     private static let readinessKeepaliveSeconds = 25
 
     private let engine: any UserspaceNetworkEngine
+    private let profileEngine: (any ProfileEngine)?
     private let endpointResolution: ResolveTunnelEndpointsUseCase
     private let pathMTU: any NetworkPathMTUReader
 
     public init(
         engine: any UserspaceNetworkEngine,
         endpointResolution: ResolveTunnelEndpointsUseCase,
-        pathMTU: any NetworkPathMTUReader
+        pathMTU: any NetworkPathMTUReader,
+        profileEngine: (any ProfileEngine)? = nil
     ) {
         self.engine = engine
+        self.profileEngine = profileEngine
         self.endpointResolution = endpointResolution
         self.pathMTU = pathMTU
     }
 
     public func start(_ tunnel: ActiveTunnel) async throws(TransparentProxyError) -> TransparentProxyRuntime {
         guard tunnel.routingPolicy.mode.kind == .selectedApplications else { throw .routingModeUnsupported }
-        let configuration = tunnel.configuration
+        guard case .wireGuard(let configuration) = tunnel.profile else {
+            return try await startProfile(tunnel)
+        }
         let endpoints: [PublicKey: ResolvedEndpoint]
         do {
             endpoints = try await endpointResolution.allEndpoints(of: configuration)
@@ -67,12 +72,39 @@ public struct TransparentProxyStarter: Sendable {
     }
 
     public func refreshEndpoints(of runtime: TransparentProxyRuntime) async {
-        let endpoints = await endpointResolution.reachableEndpoints(of: runtime.configuration)
-        let configuration = runtime.configuration
+        guard let configuration = runtime.configuration else { return }
+        let endpoints = await endpointResolution.reachableEndpoints(of: configuration)
         if let update = UAPIConfigurationEncoder.endpointUpdate(for: configuration, resolvedEndpoints: endpoints) {
             try? runtime.network.apply(update)
         }
         try? runtime.network.bumpSockets()
+    }
+
+    private func startProfile(_ tunnel: ActiveTunnel) async throws(TransparentProxyError) -> TransparentProxyRuntime {
+        guard let profileEngine else { throw .routingModeUnsupported }
+        let connection: any PreparedProfile
+        do {
+            connection = try await profileEngine.prepare(tunnel.profile)
+        } catch {
+            throw .engineFailed(error)
+        }
+        guard !Task.isCancelled, let resolver = connection.interface.dnsServers.first else { throw .invalidInterface }
+        let plan = TransparentProxyNetworkPlan(server: connection.server, resolver: resolver)
+        let decider = try Self.decider(for: tunnel.routingPolicy, plan: plan)
+        do {
+            return TransparentProxyRuntime(
+                network: try connection.startNetwork(),
+                configuration: nil,
+                plan: plan,
+                decider: decider,
+                names: HostnameResolutionPolicy(
+                    tunnelNetworks: plan.includedNetworks, resolvesNamesThroughTunnel: true),
+                answeredNames: TunnelAnsweredNames(),
+                carriesIPv6: connection.interface.addresses.contains { $0.family == .ipv6 }
+            )
+        } catch {
+            throw .engineFailed(error)
+        }
     }
 
     private func keepHandshakesFresh(in network: any RunningUserspaceNetwork, for configuration: TunnelConfiguration) {

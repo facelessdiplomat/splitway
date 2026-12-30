@@ -64,6 +64,25 @@ struct ImportPreviewModelTests {
         #expect(preview.canImport)
     }
 
+    #if os(macOS)
+        @Test
+        func requestsAnOpenVPNLoginBeforeAllowingImport() async throws {
+            let flow = ImportTestFlow()
+            let source = ProtocolFixtures.openVPN + "\nauth-user-pass"
+            let preview = try await flow.preview(of: [.text(source)])
+            let row = try #require(preview.rows.first)
+            #expect(row.requiresCredentials)
+            #expect(!preview.canImport)
+            preview.setCredentials(username: "Alice", password: "pw", for: row)
+            #expect(preview.canImport)
+            preview.setCredentials(username: "Alice", password: "", for: row)
+            #expect(!preview.canImport)
+            preview.setCredentials(username: "Alice", password: "pw2", for: row)
+            await preview.confirm()
+            #expect(flow.importCount == 1)
+        }
+    #endif
+
     @Test
     func summarizesHowManyConfigurationsWereImported() async throws {
         let flow = ImportTestFlow()

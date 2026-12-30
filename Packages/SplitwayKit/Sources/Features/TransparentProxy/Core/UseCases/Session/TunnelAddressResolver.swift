@@ -18,7 +18,8 @@ struct TunnelAddressResolver: Sendable {
             runtime.answeredNames.record(resolved, for: name, at: now)
             answered = resolved
         }
-        return runtime.names.address(choosingFrom: answered, insteadOf: address)
+        let target = runtime.names.address(choosingFrom: answered, insteadOf: address)
+        return runtime.plan.allows(target) ? target : address
     }
 
     func recordingAnswers(into names: TunnelAnsweredNames) -> @Sendable (ProxiedDatagram) -> Void {

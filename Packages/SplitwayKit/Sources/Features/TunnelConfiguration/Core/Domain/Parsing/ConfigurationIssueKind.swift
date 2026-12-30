@@ -1,5 +1,11 @@
 public enum ConfigurationIssueKind: Equatable, Sendable {
     case configurationTooLarge
+    case invalidOutlineKey
+    case invalidOpenVPNProfile
+    case unsupportedOpenVPNDirective
+    case missingOpenVPNLogin
+    case additionalOpenVPNRemotes
+    case openVPNRoutingOverride
     case malformedLine
     case keyOutsideSection(String)
     case unknownSection(String)
@@ -18,7 +24,7 @@ public enum ConfigurationIssueKind: Equatable, Sendable {
 
     public var severity: ConfigurationIssueSeverity {
         switch self {
-        case .unsupportedWgQuickKey, .configurationWarning: .warning
+        case .unsupportedWgQuickKey, .configurationWarning, .additionalOpenVPNRemotes, .openVPNRoutingOverride: .warning
         default: .error
         }
     }

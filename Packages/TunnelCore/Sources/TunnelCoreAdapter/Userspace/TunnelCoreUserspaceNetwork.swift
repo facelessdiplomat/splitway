@@ -7,11 +7,11 @@
         private static let addressSeparator: Character = "\n"
 
         private let handle: Int32
-        private let device: TunnelCoreWireGuardDevice
+        private let device: TunnelCoreDevice
 
-        init(handle: Int32) {
+        init(handle: Int32, statistics: TunnelCoreDevice.StatisticsFormat = .wireGuard) {
             self.handle = handle
-            device = TunnelCoreWireGuardDevice(handle: handle)
+            device = TunnelCoreDevice(handle: handle, statistics: statistics)
         }
 
         func apply(_ configuration: UAPIConfiguration) throws(TunnelEngineError) {

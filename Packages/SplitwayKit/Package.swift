@@ -223,9 +223,11 @@ let features: [FeatureModule] = [
         layers: [.core, .infrastructure],
         coreDependencies: [
             "TunnelConfiguration", "AppRouting", "TunnelEngine", "PacketTunnel", "DNSProxy", "ProviderMessaging",
+            "TunnelLibrary",
         ],
         testDependencies: [
             "TunnelConfigurationTestSupport", "AppRoutingTestSupport", "TunnelEngineTestSupport", "DNSProxyTestSupport",
+            "TunnelLibraryTestSupport",
         ],
         providesTestSupport: true
     ),

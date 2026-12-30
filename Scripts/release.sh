@@ -6,6 +6,7 @@ source "$repository_root/Scripts/lib/xcode-environment.sh"
 source "$repository_root/Scripts/lib/build-directory.sh"
 source "$repository_root/Scripts/lib/launch-services.sh"
 source "$repository_root/Scripts/lib/appcast.sh"
+source "$repository_root/Scripts/lib/github-release.sh"
 cd "$repository_root"
 
 usage() {
@@ -48,6 +49,7 @@ application="$export_directory/Splitway.app"
 image="$output_directory/Splitway.dmg"
 checksum_file="$output_directory/Splitway.dmg.sha256"
 release_tag="v$version"
+release_commit="$(git rev-parse HEAD)"
 release_notes="$repository_root/docs/releases/$version.md"
 update_key_account="${SPLITWAY_UPDATE_KEY_ACCOUNT:-splitway}"
 update_feed_url="$(awk '/SPLITWAY_UPDATE_FEED_URL:/ { print $2; exit }' project.yml)"
@@ -82,9 +84,13 @@ if ! security find-generic-password -s https://sparkle-project.org -a "$update_k
     exit 1
 fi
 
-if [[ "$publishes" == true ]] && gh release view "$release_tag" >/dev/null 2>&1; then
-    printf 'The GitHub release %s already exists\n' "$release_tag" >&2
-    exit 1
+use_draft=false
+if [[ "$publishes" == true ]] && existing_release="$(release_metadata "$release_tag" 2>/dev/null)"; then
+    if ! matches_release_draft "$existing_release" "$release_tag" "$release_commit"; then
+        printf 'Release %s already exists and is not an empty draft for this commit\n' "$release_tag" >&2
+        exit 1
+    fi
+    use_draft=true
 fi
 
 write_export_options() {
@@ -122,10 +128,14 @@ notarize() {
 
 require_system_extension_entitlements() {
     local bundle="$1"
-    if ! codesign -d --entitlements - --xml "$bundle" 2>/dev/null | grep -q 'packet-tunnel-provider-systemextension'; then
-        printf '%s lacks the Developer ID network extension entitlements\n' "$(basename "$bundle")" >&2
-        exit 1
-    fi
+    local entitlements capability
+    entitlements="$(codesign -d --entitlements - --xml "$bundle" 2>/dev/null)"
+    for capability in packet-tunnel-provider-systemextension app-proxy-provider-systemextension; do
+        if ! grep -Fq "<string>$capability</string>" <<<"$entitlements"; then
+            printf '%s lacks %s\n' "$(basename "$bundle")" "$capability" >&2
+            exit 1
+        fi
+    done
 }
 
 rm -rf "$output_directory"
@@ -172,7 +182,15 @@ printf 'Splitway %s (%s): %s\n' "$version" "$build_number" "$image"
 cat "$checksum_file"
 
 if [[ "$publishes" == true ]]; then
-    gh release create "$release_tag" "$image" "$checksum_file" "$appcast" \
-        --title "Splitway $version" --target "$(git rev-parse HEAD)" --notes-file "$release_notes" --generate-notes
+    if [[ "$use_draft" == true ]]; then
+        matches_release_draft "$(release_metadata "$release_tag")" "$release_tag" "$release_commit"
+        gh release upload "$release_tag" "$image" "$checksum_file" "$appcast"
+        matches_release_draft "$(release_metadata "$release_tag")" "$release_tag" "$release_commit" \
+            Splitway.dmg Splitway.dmg.sha256 appcast.xml
+        gh release edit "$release_tag" --draft=false --latest
+    else
+        gh release create "$release_tag" "$image" "$checksum_file" "$appcast" \
+            --title "Splitway $version" --target "$release_commit" --notes-file "$release_notes" --generate-notes
+    fi
     printf 'Published %s\n' "$release_tag"
 fi

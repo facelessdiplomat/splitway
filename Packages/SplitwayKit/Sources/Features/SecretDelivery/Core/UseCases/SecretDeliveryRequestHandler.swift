@@ -3,9 +3,14 @@ import TunnelLibrary
 
 public struct SecretDeliveryRequestHandler: Sendable {
     private let store: any ErasableTunnelSecretStore
+    private let eraseExtensionData: @Sendable () async throws -> Void
 
-    public init(store: any ErasableTunnelSecretStore) {
+    public init(
+        store: any ErasableTunnelSecretStore,
+        eraseExtensionData: @escaping @Sendable () async throws -> Void = {}
+    ) {
         self.store = store
+        self.eraseExtensionData = eraseExtensionData
     }
 
     public func reply(to request: Data) async -> Data {
@@ -26,7 +31,9 @@ public struct SecretDeliveryRequestHandler: Sendable {
             case .remove(let tunnel):
                 try await store.deleteConfigurationText(for: tunnel)
             case .removeAll:
-                try await store.deleteAllConfigurationTexts()
+                async let secrets: Void = store.deleteAllConfigurationTexts()
+                async let metadata: Void = eraseExtensionData()
+                _ = try await (secrets, metadata)
             }
             return .done
         } catch {

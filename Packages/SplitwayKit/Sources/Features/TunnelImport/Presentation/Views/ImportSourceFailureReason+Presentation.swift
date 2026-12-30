@@ -7,7 +7,11 @@ extension ImportSourceFailureReason {
         case .unreadable:
             Text("The file couldn’t be read.", bundle: .module)
         case .notText:
-            Text("This file isn’t a WireGuard configuration or a ZIP archive.", bundle: .module)
+            #if os(macOS)
+                Text("Choose a VPN profile, an Outline access key or a ZIP archive.", bundle: .module)
+            #else
+                Text("This file isn’t a WireGuard configuration or a ZIP archive.", bundle: .module)
+            #endif
         case .archiveRejected(.unreadableArchive):
             Text("The archive couldn’t be opened.", bundle: .module)
         case .archiveRejected(.tooManyConfigurationFiles(let limit)):

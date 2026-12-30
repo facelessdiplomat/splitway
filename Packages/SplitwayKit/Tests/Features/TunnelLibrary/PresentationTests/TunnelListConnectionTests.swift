@@ -1,3 +1,4 @@
+import AppRouting
 import Foundation
 import Testing
 import TunnelConnection
@@ -20,6 +21,31 @@ struct TunnelListConnectionTests {
         await environment.model.toggleConnection(of: try #require(environment.model.rows.first))
 
         #expect(await environment.controller.operations == [.install(office.id), .start, .stop])
+    }
+
+    @Test
+    func keepsApplicationVPNsActiveWhenThePrimaryDisconnects() async throws {
+        let environment = TunnelListTestEnvironment()
+        let selection = RoutingPolicy(mode: .selectedApplications(ApplicationSelection([])))
+        let first = try await environment.storeTunnel(named: "Browser", routingPolicy: selection)
+        let primary = try await environment.storeTunnel(named: "Office")
+        let second = try await environment.storeTunnel(named: "Chat", routingPolicy: selection)
+        await environment.model.load()
+        let connected = ConnectionState.connected(since: Date(timeIntervalSince1970: 100))
+        let apps = [first.id: connected, second.id: ConnectionState.reasserting]
+
+        environment.model.apply(SlotState(tunnelID: primary.id, connection: connected, additionalConnections: apps))
+
+        #expect(environment.model.rows.map(\.isConnectionActive) == [true, true, true])
+        #expect(environment.model.activePrimary?.name == "Office")
+
+        environment.model.apply(SlotState(tunnelID: nil, connection: .disconnected, additionalConnections: apps))
+
+        #expect(environment.model.rows.map(\.isConnectionActive) == [true, false, true])
+        #expect(environment.model.activePrimary == nil)
+        #expect(environment.model.row(withID: second.id)?.status == .reconnecting)
+        await environment.model.toggleConnection(of: try #require(environment.model.row(withID: primary.id)))
+        #expect(environment.model.tunnelAwaitingSystemPrompt == nil)
     }
 
     @Test

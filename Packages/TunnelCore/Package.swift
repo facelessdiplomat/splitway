@@ -23,6 +23,7 @@ let package = Package(
             dependencies: [
                 "TunnelCoreFramework",
                 .product(name: "SharedKernel", package: "SplitwayKit"),
+                .product(name: "TunnelConfiguration", package: "SplitwayKit"),
                 .product(name: "TunnelEngine", package: "SplitwayKit"),
                 .product(name: "Diagnostics", package: "SplitwayKit"),
             ],

@@ -68,6 +68,18 @@ struct LogRedactorTests {
         )
     }
 
+    @Test(arguments: ["ss://encoded@server.example:1/?outline=1#Lab", "ssconf://server.example/key"])
+    func masksOutlineAccessKeys(_ key: String) {
+        #expect(LogRedactor.redact("failed \(key) reason") == "failed [redacted] reason")
+    }
+
+    @Test(arguments: ["key", "tls-auth", "tls-crypt", "tls-crypt-v2", "auth-user-pass"])
+    func masksOpenVPNSecretsEvenWhenTheMessageEndsInsideABlock(_ tag: String) {
+        let block = "<\(tag)>\nuser\npassword\n"
+        #expect(LogRedactor.redact("profile \(block)</\(tag)>\nnext") == "profile [redacted]\nnext")
+        #expect(LogRedactor.redact("profile \(block)") == "profile [redacted]")
+    }
+
     @Test
     func masksMalformedValuesOfSecretKeys() {
         #expect(LogRedactor.redact("privatekey: tooShort") == "privatekey: [redacted]")

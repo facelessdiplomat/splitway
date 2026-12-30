@@ -19,7 +19,7 @@ struct TunnelModificationUseCaseTests {
             routingPolicy: newPolicy
         )
 
-        #expect(updated.configuration == newConfiguration)
+        #expect(updated.profile == .wireGuard(newConfiguration))
         #expect(try await environment.loadTunnels.execute().tunnels == [updated])
     }
 
@@ -72,7 +72,7 @@ struct TunnelModificationUseCaseTests {
 
         #expect(copy.id != office.id)
         #expect(copy.name.description == "Office 2")
-        #expect(copy.configuration == office.configuration)
+        #expect(copy.profile == office.profile)
         #expect(copy.routingPolicy == office.routingPolicy)
     }
 

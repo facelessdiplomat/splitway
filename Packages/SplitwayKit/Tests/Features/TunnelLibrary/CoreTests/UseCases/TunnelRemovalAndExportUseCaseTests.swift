@@ -52,7 +52,7 @@ struct TunnelRemovalAndExportUseCaseTests {
         let file = try await environment.exportTunnels().exportConfiguration(of: tunnel.id)
 
         #expect(file.fileName == "Home-Office- main.conf")
-        #expect(file.contents == WgQuickConfigurationSerializer.serialize(tunnel.configuration))
+        #expect(file.contents == tunnel.profile.text)
     }
 
     @Test

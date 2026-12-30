@@ -21,6 +21,8 @@
 
 ## Принцип работы
 
+На macOS исходный текст сначала разбирает `TunnelProfile.parse`. `TunnelConfiguration` описывает вариант WireGuard. Подробности в [профилях VPN](TunnelProfiles.md).
+
 ```mermaid
 flowchart LR
   Text[Текст wg-quick] --> Lines[WgQuickLineTokenizer]

@@ -10,7 +10,7 @@ public struct DuplicateTunnelUseCase: Sendable {
         let original = try await persistence.tunnel(for: records[TunnelRecordAccess.index(of: id, in: records)])
         let copy = Tunnel(
             name: UniqueTunnelNameResolver.uniqueName(for: original.name, takenNames: records.map(\.name)),
-            configuration: original.configuration,
+            profile: original.profile,
             routingPolicy: original.routingPolicy
         )
         try await persistence.add(copy, after: records)

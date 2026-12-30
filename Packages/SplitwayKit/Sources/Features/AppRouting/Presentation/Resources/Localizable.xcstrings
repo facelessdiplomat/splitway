@@ -175,6 +175,16 @@
         }
       }
     },
+    "Primary VPN" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Основной VPN"
+          }
+        }
+      }
+    },
     "Routing" : {
       "localizations" : {
         "ru" : {
@@ -195,6 +205,16 @@
         }
       }
     },
+    "Selected apps use this VPN before the primary VPN. Each app can use one active profile. Unassigned apps use the primary VPN or connect directly if it’s off." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для выбранных приложений этот VPN приоритетнее основного. Приложение можно назначить только одному активному профилю. Приложения без назначения используют основной VPN, а если он выключен, подключаются напрямую."
+          }
+        }
+      }
+    },
     "Selected services" : {
       "localizations" : {
         "ru" : {
@@ -205,12 +225,32 @@
         }
       }
     },
+    "This VPN replaces the current primary VPN and handles all traffic covered by its routes. VPNs for selected apps take priority." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Этот VPN заменит текущий основной VPN. Через него пойдёт весь трафик в пределах его маршрутов. У VPN для выбранных приложений приоритет выше."
+          }
+        }
+      }
+    },
     "Through the tunnel" : {
       "localizations" : {
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Через туннель"
+          }
+        }
+      }
+    },
+    "VPN role" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Роль VPN"
           }
         }
       }

@@ -15,6 +15,10 @@ TCStatus tc_tunnel_bump_sockets(int32_t handle);
 TCStatus tc_tunnel_stop(int32_t handle);
 void tc_set_log_callback(TCLogCallback _Nullable callback, void *_Nullable context);
 
+TCStatus tc_profile_prepare(const char *_Nonnull document, int32_t *_Nonnull handle, char *_Nullable *_Nonnull settings);
+TCStatus tc_profile_attach(int32_t prepared, int32_t descriptor, int32_t *_Nonnull handle);
+TCStatus tc_profile_discard(int32_t prepared);
+
 TCStatus tc_usernet_start(const char *_Nonnull configuration, const char *_Nonnull addresses, const char *_Nonnull dnsServers, int32_t mtu, int32_t *_Nonnull handle);
 TCStatus tc_usernet_dial_tcp(int32_t network, const char *_Nonnull address, uint16_t port, int32_t timeoutMilliseconds, int32_t *_Nonnull connection);
 TCStatus tc_usernet_dial_udp(int32_t network, const char *_Nonnull address, uint16_t port, int32_t *_Nonnull connection);

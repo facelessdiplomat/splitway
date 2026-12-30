@@ -38,7 +38,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             providerConfiguration: tunnelProtocol?.providerConfiguration
         )
         let preparedStart = try await composition.session.prepareStart(
-            configuration: activeTunnel.configuration,
+            profile: activeTunnel.profile,
             routedBy: activeTunnel.routingPolicy
         )
         try await apply(preparedStart.networkPlan)

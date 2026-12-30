@@ -21,6 +21,8 @@
 
 ## Принцип работы
 
+На Mac для OpenVPN и Outline параметры маршрутов приходят из подготовленного профиля до привязки utun. Подробности в [профилях VPN](TunnelProfiles.md).
+
 ```mermaid
 sequenceDiagram
   participant P as PacketTunnelProvider

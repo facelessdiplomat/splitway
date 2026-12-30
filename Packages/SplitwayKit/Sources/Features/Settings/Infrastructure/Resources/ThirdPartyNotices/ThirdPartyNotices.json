@@ -20,6 +20,30 @@
     "textFile" : "Go"
   },
   {
+    "name" : "go-openvpn",
+    "license" : "MPL-2.0",
+    "dependencies" : [
+      "github.com/n0madic/go-openvpn"
+    ],
+    "textFile" : "go-openvpn"
+  },
+  {
+    "name" : "go-shadowsocks2",
+    "license" : "Apache-2.0",
+    "dependencies" : [
+      "github.com/shadowsocks/go-shadowsocks2"
+    ],
+    "textFile" : "go-shadowsocks2"
+  },
+  {
+    "name" : "Outline SDK",
+    "license" : "Apache-2.0",
+    "dependencies" : [
+      "golang.getoutline.org/sdk"
+    ],
+    "textFile" : "Outline"
+  },
+  {
     "name" : "gVisor",
     "license" : "Apache-2.0",
     "dependencies" : [

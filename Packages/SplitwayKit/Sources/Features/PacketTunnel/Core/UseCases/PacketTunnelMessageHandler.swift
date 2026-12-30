@@ -14,6 +14,8 @@ public struct PacketTunnelMessageHandler: ProviderMessageHandler {
         switch request {
         case .runtimeStatistics:
             return await statisticsResponse()
+        case .activeProfiles, .addProfile, .removeProfile, .updateProfile, .profileStatistics:
+            return .failure(reason: .routingPolicyRejected)
         case .healthCheck:
             return .health(isTunnelRunning: await session.isRunning)
         case .applyRoutingPolicy(let policy):

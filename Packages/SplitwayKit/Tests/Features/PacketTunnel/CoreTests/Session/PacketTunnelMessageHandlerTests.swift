@@ -6,9 +6,26 @@ import ServiceCatalogTestSupport
 import SharedKernel
 import Testing
 import TunnelEngine
+import TunnelLibrary
 
 @Suite
 struct PacketTunnelMessageHandlerTests {
+    @Test
+    func rejectsApplicationProfileMessagesWithoutAffectingThePacketTunnel() async throws {
+        let environment = try SessionTestEnvironment()
+        try await environment.start()
+        let handler = Self.handler(of: environment)
+        let configuration = TunnelProviderConfiguration(tunnelID: TunnelIdentifier(), routingPolicy: .default)
+        let requests: [ProviderRequest] = [
+            .activeProfiles, .addProfile(configuration), .removeProfile(configuration.tunnelID),
+            .updateProfile(configuration), .profileStatistics(configuration.tunnelID),
+        ]
+        for request in requests {
+            #expect(await handler.handle(request) == .failure(reason: .routingPolicyRejected))
+        }
+        #expect(await handler.handle(.healthCheck) == .health(isTunnelRunning: true))
+    }
+
     @Test
     func reportsTheStatisticsOfTheRunningTunnel() async throws {
         let environment = try SessionTestEnvironment()

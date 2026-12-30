@@ -13,6 +13,6 @@ public struct TunnelCoreWireGuardEngine: WireGuardDeviceEngine {
             tc_fd_tunnel_start(tunnelFileDescriptor, text, &handle)
         }
         try TunnelEngineError.check(status)
-        return TunnelCoreWireGuardDevice(handle: handle)
+        return TunnelCoreDevice(handle: handle)
     }
 }

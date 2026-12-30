@@ -26,7 +26,11 @@ public struct SecretDeliveringTunnelController: SystemTunnelController {
         await controller.lastDisconnectFailure()
     }
 
-    public func install(_ tunnel: Tunnel) async throws(ConnectionFailure) {
+    public func refreshStatus() async {
+        await controller.refreshStatus()
+    }
+
+    public func prepareAdditionalProfile(_ tunnel: Tunnel) async throws(ConnectionFailure) {
         do {
             try await deliverSecret.execute(for: tunnel.id)
         } catch {
@@ -36,6 +40,10 @@ public struct SecretDeliveringTunnelController: SystemTunnelController {
             case .rejected: .unknown
             }
         }
+    }
+
+    public func install(_ tunnel: Tunnel) async throws(ConnectionFailure) {
+        try await prepareAdditionalProfile(tunnel)
         try await controller.install(tunnel)
     }
 

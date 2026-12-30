@@ -9,7 +9,7 @@
 	<key>SplitwayTeamIdentifier</key>
 	<string>$(DEVELOPMENT_TEAM)</string>
 	<key>NSSystemExtensionUsageDescription</key>
-	<string>Splitway uses this network extension to run your WireGuard tunnels and to route the apps you choose through them.</string>
+	<string>Splitway uses this network extension to run your VPN tunnels and to route the apps you choose through them.</string>
 	<key>NetworkExtension</key>
 	<dict>
 		<key>NEMachServiceName</key>

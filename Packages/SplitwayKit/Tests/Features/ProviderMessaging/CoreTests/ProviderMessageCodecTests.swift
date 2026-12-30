@@ -4,10 +4,13 @@ import ProviderMessaging
 import Testing
 import TunnelConfigurationTestSupport
 import TunnelEngine
+import TunnelLibrary
 
 @Suite
 struct ProviderMessageCodecTests {
     private let codec = ProviderMessageCodec()
+    private static let configuration = TunnelProviderConfiguration(
+        tunnelID: TunnelIdentifier(), routingPolicy: .default)
 
     @Test(arguments: try requests())
     func roundTripsEveryRequest(_ request: ProviderRequest) throws {
@@ -70,6 +73,11 @@ struct ProviderMessageCodecTests {
                 )
             ),
             .healthCheck,
+            .addProfile(configuration),
+            .removeProfile(configuration.tunnelID),
+            .activeProfiles,
+            .profileStatistics(configuration.tunnelID),
+            .updateProfile(configuration),
         ]
     }
 
@@ -97,6 +105,10 @@ struct ProviderMessageCodecTests {
             .failure(reason: .tunnelNotRunning),
             .failure(reason: .routingPolicyRejected),
             .failure(reason: .internalFailure),
+            .profiles([configuration]),
+            .profiles([]),
+            .failure(reason: .applicationConflict),
+            .failure(reason: .configurationRejected),
         ]
     }
 }

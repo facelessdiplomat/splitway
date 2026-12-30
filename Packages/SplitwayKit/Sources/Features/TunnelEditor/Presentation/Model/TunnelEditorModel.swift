@@ -12,7 +12,10 @@ import TunnelLibrary
 public final class TunnelEditorModel: Identifiable {
     public private(set) var draft: TunnelDraft
     public private(set) var mode = TunnelEditorMode.form
-    public private(set) var rawText = ""
+    public private(set) var rawText = "" {
+        didSet { parsedText = TunnelProfile.parse(rawText) }
+    }
+    private var parsedText = TunnelProfile.parse("")
     public private(set) var isPrivateKeyRevealed = false
     public private(set) var isSaving = false
     public private(set) var isConfirmingRestart = false
@@ -55,7 +58,7 @@ public final class TunnelEditorModel: Identifiable {
         servicePicker: ServicePickerActions? = nil,
         didSave: @escaping @MainActor (Tunnel) async -> Void
     ) {
-        draft = TunnelDraft(name: tunnel.name, configuration: tunnel.configuration)
+        draft = TunnelDraft(name: tunnel.name.description, text: tunnel.profile.text)
         editedTunnel = tunnel
         routing = RoutingSectionModel(policy: tunnel.routingPolicy, platform: routingPlatform)
         self.actions = actions
@@ -69,16 +72,19 @@ public final class TunnelEditorModel: Identifiable {
     }
 
     public var validation: TunnelDraftValidation {
-        currentDraft.validation
+        switch mode {
+        case .form: draft.validation
+        case .text: .validating(name: draft.name, profile: parsedText.profile)
+        }
     }
 
     public var canSave: Bool {
         let validation = validation
-        return validation.problems.isEmpty && validation.configuration != nil && !isSaving
+        return validation.problems.isEmpty && validation.profile != nil && !isSaving
     }
 
     public var textIssues: [ConfigurationIssue] {
-        WgQuickConfigurationParser.parse(rawText).issues
+        parsedText.issues
     }
 
     public func text(for field: TunnelDraftField) -> String {
@@ -120,12 +126,19 @@ public final class TunnelEditorModel: Identifiable {
     }
 
     public func showText() {
+        guard mode == .form else { return }
         rawText = draft.text
         mode = .text
     }
 
     public func showForm() {
-        draft = currentDraft
+        guard mode == .text, canShowForm else { return }
+        replaceForm(with: rawText)
+    }
+
+    func replaceForm(with text: String) {
+        draft.replaceConfiguration(withText: text)
+        rawText = ""
         mode = .form
     }
 
@@ -136,8 +149,7 @@ public final class TunnelEditorModel: Identifiable {
     public func save() async {
         guard canSave else { return }
         if let editedTunnel, await actions.activityProbe.isActive(editedTunnel.id) {
-            let configuration = currentDraft.validation.configuration
-            if LiveRoutingChange.isPossible(from: editedTunnel, to: configuration, routedBy: routing.policy) {
+            if LiveRoutingChange.isPossible(from: editedTunnel, to: validation.profile, routedBy: routing.policy) {
                 await performSave(.applyingRoutingPolicy)
             } else {
                 isConfirmingRestart = true
@@ -160,31 +172,22 @@ public final class TunnelEditorModel: Identifiable {
         failure = nil
     }
 
-    var currentDraft: TunnelDraft {
-        guard mode == .text else { return draft }
-        var textDraft = draft
-        textDraft.replaceConfiguration(withText: rawText)
-        return textDraft
-    }
-
     private func performSave(_ connectionChange: TunnelEditorConnectionChange) async {
-        let validation = currentDraft.validation
-        guard let name = validation.name, let configuration = validation.configuration else { return }
+        let validation = validation
+        guard let name = validation.name, let profile = validation.profile, !isSaving else { return }
         isSaving = true
         defer { isSaving = false }
         do {
-            let saved = try await savedTunnel(named: name, configuration: configuration)
-            switch connectionChange {
-            case .keepingConnection:
-                break
-            case .restartingConnection:
-                await actions.deactivateTunnel.execute()
-                try await restart(saved)
-            case .applyingRoutingPolicy:
-                guard (try? await actions.applyRoutingPolicy.execute(saved)) != nil else {
+            let saved: Tunnel
+            if let editedTunnel {
+                let proposed = Tunnel(id: editedTunnel.id, name: name, profile: profile, routingPolicy: routing.policy)
+                guard try await actions.prepare(connectionChange, for: proposed) else {
                     isConfirmingRestart = true
                     return
                 }
+                saved = try await actions.save(proposed, replacing: editedTunnel, change: connectionChange)
+            } else {
+                saved = try await createTunnel(named: name, profile: profile)
             }
             await didSave(saved)
         } catch {
@@ -192,35 +195,13 @@ public final class TunnelEditorModel: Identifiable {
         }
     }
 
-    private func savedTunnel(
-        named name: TunnelName,
-        configuration: TunnelConfiguration
-    ) async throws(TunnelEditorFailure) -> Tunnel {
+    private func createTunnel(named name: TunnelName, profile: TunnelProfile) async throws(TunnelEditorFailure)
+        -> Tunnel
+    {
         do {
-            guard let editedTunnel else {
-                return try await actions.createTunnel.execute(
-                    name: name,
-                    configuration: configuration,
-                    routingPolicy: routing.policy
-                )
-            }
-            let updated = try await actions.updateTunnel.execute(
-                id: editedTunnel.id,
-                configuration: configuration,
-                routingPolicy: routing.policy
-            )
-            guard name != editedTunnel.name else { return updated }
-            return updated.renamed(to: try await actions.renameTunnel.execute(id: editedTunnel.id, to: name))
+            return try await actions.createTunnel.execute(name: name, profile: profile, routingPolicy: routing.policy)
         } catch {
             throw .saving(error)
-        }
-    }
-
-    private func restart(_ tunnel: Tunnel) async throws(TunnelEditorFailure) {
-        do {
-            try await actions.activateTunnel.execute(tunnel)
-        } catch {
-            throw .restarting(error)
         }
     }
 }

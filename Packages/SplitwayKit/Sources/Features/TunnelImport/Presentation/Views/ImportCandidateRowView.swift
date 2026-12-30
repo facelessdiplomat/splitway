@@ -15,9 +15,25 @@ struct ImportCandidateRowView: View {
                 }
             }
             .disabled(!row.isImportable || model.summary != nil)
-            row.source.title
-                .font(.caption)
-                .foregroundStyle(.supportingText)
+            HStack {
+                row.source.title
+                #if os(macOS)
+                    if let protocolName = row.protocolName {
+                        Text(verbatim: protocolName)
+                    }
+                    if let endpoint = row.endpoint {
+                        Text(verbatim: endpoint)
+                    }
+                #endif
+            }
+            .font(.caption)
+            .foregroundStyle(.supportingText)
+            #if os(macOS)
+                if row.requiresCredentials && model.summary == nil {
+                    ImportLoginFields(row: row, model: model)
+                        .disabled(!row.isSelected || model.isImporting)
+                }
+            #endif
             if row.hasInvalidName {
                 Text("Enter a name of up to \(TunnelName.maximumLength) characters.", bundle: .module)
                     .font(.subheadline)

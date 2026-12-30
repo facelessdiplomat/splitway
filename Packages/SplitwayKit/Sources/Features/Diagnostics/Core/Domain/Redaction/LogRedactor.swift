@@ -3,7 +3,9 @@ public enum LogRedactor {
 
     public static func redact(_ text: String) -> String {
         let bytes = Array(text.utf8)
-        let secretRanges = KeyAssignmentScanner.valueRanges(in: bytes) + KeyTokenScanner.keyRanges(in: bytes)
+        let secretRanges =
+            KeyAssignmentScanner.valueRanges(in: bytes) + KeyTokenScanner.keyRanges(in: bytes)
+            + ProfileSecretScanner.ranges(in: bytes)
         guard !secretRanges.isEmpty else { return text }
         return masking(mergedRanges(secretRanges), in: bytes)
     }

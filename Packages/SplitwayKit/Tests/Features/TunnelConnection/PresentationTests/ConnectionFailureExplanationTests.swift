@@ -24,7 +24,7 @@ struct ConnectionFailureExplanationTests {
         ),
         Expectation(
             failure: .startRejected,
-            message: "The system refused to start the tunnel. Make sure no other VPN is connecting.",
+            message: "The system refused to start the tunnel. Check the VPN settings and try again.",
             action: .none
         ),
         Expectation(
@@ -34,7 +34,13 @@ struct ConnectionFailureExplanationTests {
         ),
         Expectation(
             failure: .routingModeUnsupported,
-            message: "Only All traffic works in this version. Choose it in the tunnel’s routing settings.",
+            message: "Choose a routing mode supported by this tunnel on this device.",
+            action: .editTunnel
+        ),
+        Expectation(
+            failure: .applicationConflict,
+            message:
+                "A selected app already uses another VPN. Remove the app here or disconnect that VPN.",
             action: .editTunnel
         ),
         Expectation(
@@ -51,17 +57,17 @@ struct ConnectionFailureExplanationTests {
         ),
         Expectation(
             failure: .endpointUnresolvable,
-            message: "The server in Endpoint couldn’t be found. Check the endpoint and your connection.",
+            message: "The VPN server couldn’t be found. Check its address and your internet connection.",
             action: .editTunnel
         ),
         Expectation(
             failure: .engineFailed(.configurationRejected),
-            message: "WireGuard couldn’t use this configuration. Check the keys and the allowed IPs.",
+            message: "Splitway couldn’t use this configuration. Check the server, keys and sign-in details.",
             action: .editTunnel
         ),
         Expectation(
             failure: .engineFailed(.socketsUnavailable),
-            message: "WireGuard stopped unexpectedly. Try connecting again.",
+            message: "The VPN connection stopped unexpectedly. Try connecting again.",
             action: .none
         ),
         Expectation(

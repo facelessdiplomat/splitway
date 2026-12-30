@@ -36,7 +36,7 @@
 <div class="hero-text">
 <p class="eyebrow">Бесплатно и с открытым кодом · macOS 26 и новее</p>
 <h1>VPN только для нужных приложений</h1>
-<p class="lead">Splitway — клиент WireGuard® для Mac. Добавьте свою конфигурацию, выберите приложения, которые пойдут через туннель, а всё остальное останется на обычном подключении.</p>
+<p class="lead">Выберите, какие приложения на Mac будут работать через WireGuard®. Остальные могут использовать обычное подключение. Через VPN можно направить и весь трафик.</p>
 <div class="actions">
 <a class="button button-primary" href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M5 21h14"/></svg>
@@ -56,27 +56,27 @@
 <section class="section section-muted" id="features">
 <div class="container">
 <h2 class="section-title">Раздельное туннелирование без возни</h2>
-<p class="section-lead">Официальный клиент WireGuard направляет в туннель целые подсети. Splitway позволяет выбрать приложения, а остальной Mac оставляет на обычном подключении.</p>
+<p class="section-lead">Направьте браузер через VPN, а видеозвонки оставьте на обычном подключении. Список приложений можно менять, пока туннель работает.</p>
 <div class="features">
 <article class="card">
 <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><path d="m15 17.5 2 2 4-4"/></svg></div>
-<h3>Приложения, а не подсети</h3>
-<p>Выбирайте приложения и утилиты командной строки. Их помощники и запущенные ими процессы идут следом: команды в выбранном Терминале тоже пойдут через туннель.</p>
+<h3>Приложения и утилиты</h3>
+<p>Выберите Терминал, и команды, которые вы в нём запускаете, тоже пойдут через туннель. Можно выбрать и отдельные утилиты.</p>
 </article>
 <article class="card">
 <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg></div>
 <h3>DNS вместе с приложением</h3>
-<p>DNS-запросы выбранных приложений тоже идут через туннель: они не утекают, а геолокация совпадает с VPN.</p>
+<p>Splitway отправляет через туннель те DNS-запросы, которые удаётся связать с выбранными приложениями.</p>
 </article>
 <article class="card">
 <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 6v6c0 4.5 3.3 8.2 8 9 4.7-.8 8-4.5 8-9V6l-8-3Z"/><path d="M9 12h6"/></svg></div>
-<h3>Туннель упал — трафик не утечёт</h3>
-<p>Если туннель недоступен, выбранные приложения ждут его, а не уходят напрямую. Для каждого туннеля это можно выключить.</p>
+<h3>Блокировка при сбое</h3>
+<p>Если туннель перестанет отвечать, по умолчанию Splitway заблокирует новые соединения выбранных приложений в пределах его маршрутов. Для каждого туннеля это можно изменить.</p>
 </article>
 <article class="card">
 <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9m-4 4 3 3m-5-1 2 2"/></svg></div>
 <h3>Ваш конфиг, ваш сервер</h3>
-<p>Импортируйте .conf или .zip, вставьте текст из буфера или создайте туннель с новыми ключами. Без учётных записей и аналитики, ключи хранятся в связке ключей.</p>
+<p>Импортируйте файл .conf или .zip, вставьте конфигурацию WireGuard из буфера обмена или создайте туннель с новыми ключами. Ключи хранятся в связке ключей.</p>
 </article>
 <article class="card">
 <div class="card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="4" rx="1.5"/><path d="M7 12h10M7 16h6"/></svg></div>
@@ -96,11 +96,11 @@
 <div class="container split">
 <div>
 <h2 class="section-title">Как это работает</h2>
-<p class="section-lead">Splitway пользуется только публичными API macOS. Маршрутизация происходит на вашем Mac, а сведения о соединениях нигде не сохраняются и никуда не отправляются.</p>
+<p class="section-lead">Splitway выбирает маршрут на вашем Mac через публичные API macOS. Разработчик не получает историю посещённых сайтов.</p>
 <ol class="flow">
 <li><span class="step">1</span><div><h3>Расширение видит каждое соединение</h3><p>Splitway ставит системное сетевое расширение с прозрачным прокси. macOS сообщает ему, какое приложение открыло каждое TCP- или UDP-соединение.</p></div></li>
-<li><span class="step">2</span><div><h3>Выбранные приложения идут в туннель</h3><p>Соединения выбранных приложений проходят через WireGuard внутри расширения. Всё остальное возвращается системе и идёт напрямую.</p></div></li>
-<li><span class="step">3</span><div><h3>Или весь трафик</h3><p>Туннель может пропускать и весь трафик, как официальный клиент, с возможностью оставить локальные сети в стороне.</p></div></li>
+<li><span class="step">2</span><div><h3>Выбранные приложения используют туннель</h3><p>Расширение направляет соединения выбранных приложений через VPN. Для остальных macOS использует системные маршруты.</p></div></li>
+<li><span class="step">3</span><div><h3>Или весь трафик</h3><p>Выберите конфигурацию WireGuard с маршрутами для всего интернет-трафика. Локальные сети можно исключить.</p></div></li>
 </ol>
 </div>
 <img class="screenshot sheet" src="../images/apps-ru.png" width="480" height="618" alt="Выбор приложений для туннеля: выбраны Safari и Терминал, есть вкладки «Все», «Выбранные» и «Утилиты командной строки».">
@@ -110,7 +110,7 @@
 <section class="section section-muted" id="install">
 <div class="container">
 <h2 class="section-title">Начать за минуту</h2>
-<p class="section-lead">Нужен сервер WireGuard: свой, на роутере или у VPN-провайдера, который выдаёт конфигурации WireGuard.</p>
+<p class="section-lead">Для Splitway 1.1 понадобится конфигурация WireGuard от VPN-провайдера или с вашего сервера.</p>
 <ol class="install">
 <li><h3>Скачайте</h3><p>Возьмите последний <a href="https://github.com/facelessdiplomat/splitway/releases/latest/download/Splitway.dmg">Splitway.dmg</a>.</p></li>
 <li><h3>Перенесите в «Программы»</h3><p>Откройте образ и перетащите Splitway в «Программы»: сетевое расширение запускается только оттуда.</p></li>
@@ -132,7 +132,11 @@
 <div class="faq">
 <details>
 <summary>Splitway — это VPN-сервис?</summary>
-<p>Нет. Это клиент, который подключается к серверу WireGuard — вашему или вашего провайдера. У Splitway нет своих серверов, учётных записей и подписок.</p>
+<p>Нет. Splitway подключается к VPN-серверу, который настроили вы или ваш провайдер. У Splitway нет своих серверов, учётных записей и подписок.</p>
+</details>
+<details>
+<summary>Какие профили VPN можно использовать?</summary>
+<p>В Splitway 1.1 можно включить один туннель WireGuard. Для профилей OpenVPN, статических ключей Outline и одновременной работы нескольких VPN нужна версия 1.2 или новее.</p>
 </details>
 <details>
 <summary>Splitway собирает данные?</summary>
@@ -140,19 +144,19 @@
 </details>
 <details>
 <summary>Какие приложения можно выбрать?</summary>
-<p>Любое приложение или утилиту командной строки, в том числе Safari и приложения на WebKit или Electron. Процессы, которые запускает выбранное приложение, идут через туннель вместе с ним. Часть системных служб, которые работают за приложения Apple, может идти напрямую — приложение предупреждает об этом рядом с ними.</p>
+<p>Можно выбрать Safari, приложения на WebKit или Electron и утилиты командной строки. Вспомогательные процессы обычно используют маршрут приложения, которое их запустило. Некоторые системные службы подключаются самостоятельно. Splitway отмечает такие приложения в списке.</p>
 </details>
 <details>
-<summary>Почему Splitway нет в App Store?</summary>
-<p>App Store принимает VPN-приложения только от компаний, а Splitway — независимый проект с открытым кодом. Вместо этого каждый выпуск подписан Developer ID и нотаризован Apple, поэтому macOS открывает его без предупреждений.</p>
+<summary>Откуда скачивается версия для Mac?</summary>
+<p>Splitway распространяется через GitHub Releases. Каждый выпуск подписан Developer ID и нотаризован Apple. При первом запуске macOS может попросить подтвердить открытие приложения.</p>
 </details>
 <details>
 <summary>Есть ли версия для iPhone или iPad?</summary>
-<p>Нет. iOS не сообщает туннелю, какое приложение отправило пакет, а приложения для iPhone попадают к людям только через App Store.</p>
+<p>Здесь доступна версия для Mac. Из исходного кода можно собрать WireGuard-клиент для своих iPhone и iPad.</p>
 </details>
 <details>
 <summary>Как обновить?</summary>
-<p>Скачайте новую версию и замените Splitway в «Программах». Сетевое расширение обновится само при следующем запуске приложения.</p>
+<p>В Splitway 1.1 и новее выберите Splitway › «Проверить обновления…» или откройте раздел «Обновления» в настройках. Сетевое расширение обновится при перезапуске приложения.</p>
 </details>
 <details>
 <summary>Как удалить?</summary>

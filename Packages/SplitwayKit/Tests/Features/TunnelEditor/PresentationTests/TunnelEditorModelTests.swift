@@ -53,7 +53,11 @@ struct TunnelEditorModelTests {
         #expect(editor.isConfirmingRestart)
         #expect(environment.savedTunnels.isEmpty)
         await editor.confirmRestart()
-        #expect(environment.savedTunnels.map(\.configuration.interface.mtu?.value) == [1280])
+        guard case .wireGuard(let configuration) = environment.savedTunnels.first?.profile else {
+            Issue.record("Expected a WireGuard profile")
+            return
+        }
+        #expect(configuration.interface.mtu?.value == 1280)
         #expect(await environment.controller.operations == [.install(office.id), .stop, .install(office.id), .start])
     }
 
@@ -66,7 +70,11 @@ struct TunnelEditorModelTests {
         await editor.save()
 
         #expect(!editor.isConfirmingRestart)
-        #expect(environment.savedTunnels.map(\.configuration.interface.mtu?.value) == [1280])
+        guard case .wireGuard(let configuration) = environment.savedTunnels.first?.profile else {
+            Issue.record("Expected a WireGuard profile")
+            return
+        }
+        #expect(configuration.interface.mtu?.value == 1280)
     }
 
     @Test

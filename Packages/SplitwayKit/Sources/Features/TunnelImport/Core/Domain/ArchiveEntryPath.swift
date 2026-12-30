@@ -1,7 +1,8 @@
+import TunnelConfiguration
+
 public struct ArchiveEntryPath: Sendable, Hashable {
     private static let resourceForkFolderName = "__MACOSX"
     private static let hiddenFilePrefix = "."
-    private static let configurationFileExtension = ".conf"
 
     private let components: [String]
     private let endsWithSeparator: Bool
@@ -19,7 +20,7 @@ public struct ArchiveEntryPath: Sendable, Hashable {
         !endsWithSeparator
             && !components.contains(Self.resourceForkFolderName)
             && !fileName.hasPrefix(Self.hiddenFilePrefix)
-            && fileName.lowercased().hasSuffix(Self.configurationFileExtension)
+            && TunnelProfile.fileExtensions.contains { fileName.lowercased().hasSuffix("." + $0) }
     }
 
     private static func isSeparator(_ character: Character) -> Bool {

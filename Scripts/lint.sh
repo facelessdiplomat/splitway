@@ -42,7 +42,7 @@ while IFS= read -r -d '' file; do
         continue
     fi
     secret_scan_files+=("$file")
-    if [[ "$file" == *.conf ]]; then
+    if is_tunnel_configuration "$file"; then
         stray_tunnel_configurations+=("$file")
     fi
 done < <(git ls-files -z --cached --others --exclude-standard)
