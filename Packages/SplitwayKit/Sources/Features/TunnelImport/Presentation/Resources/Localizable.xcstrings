@@ -151,6 +151,16 @@
         }
       }
     },
+    "Copy a static ss:// key. Dynamic ssconf:// keys aren’t supported." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скопируйте статический ключ доступа ss://. Динамические ключи ssconf:// не поддерживаются."
+          }
+        }
+      }
+    },
     "Couldn’t import" : {
       "localizations" : {
         "ru" : {
@@ -237,6 +247,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нет доступа к камере"
+          }
+        }
+      }
+    },
+    "No valid Outline key on the clipboard" : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В буфере обмена нет подходящего ключа Outline"
           }
         }
       }
@@ -397,6 +417,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не удалось прочитать или записать хранилище туннелей. Попробуйте ещё раз."
+          }
+        }
+      }
+    },
+    "This file doesn’t contain a WireGuard configuration." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом файле нет конфигурации WireGuard."
+          }
+        }
+      }
+    },
+    "This file doesn’t contain an OpenVPN profile." : {
+      "localizations" : {
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В этом файле нет профиля OpenVPN."
           }
         }
       }

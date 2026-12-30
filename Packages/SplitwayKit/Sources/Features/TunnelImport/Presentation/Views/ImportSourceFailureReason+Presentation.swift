@@ -12,6 +12,10 @@ extension ImportSourceFailureReason {
             #else
                 Text("This file isn’t a WireGuard configuration or a ZIP archive.", bundle: .module)
             #endif
+        case .wrongFormat(.wireGuard):
+            Text("This file doesn’t contain a WireGuard configuration.", bundle: .module)
+        case .wrongFormat(.openVPN):
+            Text("This file doesn’t contain an OpenVPN profile.", bundle: .module)
         case .archiveRejected(.unreadableArchive):
             Text("The archive couldn’t be opened.", bundle: .module)
         case .archiveRejected(.tooManyConfigurationFiles(let limit)):

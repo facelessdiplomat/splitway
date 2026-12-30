@@ -1,3 +1,4 @@
+import TunnelConfiguration
 import TunnelLibrary
 
 public struct PrepareImportUseCase: Sendable {
@@ -18,19 +19,39 @@ public struct PrepareImportUseCase: Sendable {
 
     public func execute(
         _ payloads: [ImportPayload],
-        unreadableFileNames: [String] = []
+        unreadableFileNames: [String] = [],
+        format: ImportFileFormat? = nil
     ) async throws(TunnelLibraryError) -> ImportPreview {
-        let extraction = extractor.extract(payloads)
+        try await prepare(extractor.extract(payloads), unreadableFileNames: unreadableFileNames, format: format)
+    }
+
+    #if os(macOS)
+        public func outlineKey(_ text: String) async throws(TunnelLibraryError) -> ImportPreview? {
+            let extraction = extractor.extract([.text(text)])
+            guard case .outline = extraction.configurations.first?.result.profile else { return nil }
+            return try await prepare(extraction)
+        }
+    #endif
+
+    private func prepare(
+        _ extraction: ImportPayloadExtraction,
+        unreadableFileNames: [String] = [],
+        format: ImportFileFormat? = nil
+    ) async throws(TunnelLibraryError) -> ImportPreview {
         let library = try await loadTunnels.execute()
         var evaluator = ImportCandidateEvaluator(library: library, fallbackNames: fallbackNames)
-        let candidates = extraction.configurations.map { configuration in evaluator.evaluate(configuration) }
-        let unreadableFiles = unreadableFileNames.map { fileName in
+        var failures = unreadableFileNames.map { fileName in
             ImportSourceFailure(source: .file(name: fileName), reason: .unreadable)
         }
-        return ImportPreview(
-            candidates: candidates,
-            failures: unreadableFiles + extraction.failures,
-            existingNames: library.entries.map(\.name)
-        )
+        failures += extraction.failures
+        var candidates: [ImportPreviewCandidate] = []
+        for configuration in extraction.configurations {
+            if let format, !format.accepts(configuration.result) {
+                failures.append(ImportSourceFailure(source: configuration.source, reason: .wrongFormat(format)))
+            } else {
+                candidates.append(evaluator.evaluate(configuration))
+            }
+        }
+        return ImportPreview(candidates: candidates, failures: failures, existingNames: library.entries.map(\.name))
     }
 }

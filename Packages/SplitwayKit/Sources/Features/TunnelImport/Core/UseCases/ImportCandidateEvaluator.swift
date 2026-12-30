@@ -13,7 +13,7 @@ struct ImportCandidateEvaluator {
     }
 
     mutating func evaluate(_ extracted: ExtractedConfiguration) -> ImportPreviewCandidate {
-        let result = TunnelProfile.parse(extracted.text)
+        let result = extracted.result
         let proposedName = proposedName(for: extracted, profile: result.profile)
         let uniqueName = UniqueTunnelNameResolver.uniqueName(for: proposedName, takenNames: takenNames)
         let pendingLogin = result.loginEndpoint != nil
